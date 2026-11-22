@@ -1,0 +1,168 @@
+<section class="encabezado-pagina">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3">
+      <span class="icono-admin"><i class="bi bi-sliders"></i></span>
+      <div>
+        <h1 class="h2 fw-bold mb-0">Administración</h1>
+        <p class="text-muted mb-0">Gestiona a los miembros, sus roles y las categorías del foro.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <ul class="nav nav-pills gap-2 mb-4" role="tablist">
+    <li class="nav-item"><button class="nav-link" [class.active]="pestana() === 'usuarios'" (click)="pestana.set('usuarios')"><i class="bi bi-people"></i> Usuarios</button></li>
+    <li class="nav-item"><button class="nav-link" [class.active]="pestana() === 'categorias'" (click)="pestana.set('categorias')"><i class="bi bi-grid"></i> Categorías</button></li>
+  </ul>
+
+  @switch (pestana()) {
+    @case ('usuarios') {
+      <div class="row g-3 mb-4">
+        @for (r of conteoRoles(); track r.valor) {
+          <div class="col-12 col-sm-4">
+            <button class="kpi card-ag w-100 text-start" [class.activo]="filtroRol() === r.valor"
+                    (click)="filtroRol.set(filtroRol() === r.valor ? 'TODOS' : r.valor)">
+              <i class="bi" [class]="r.icono"></i>
+              <strong>{{ r.total }}</strong>
+              <span>{{ r.etiqueta }}{{ r.total === 1 ? '' : 'es' }}</span>
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="card-ag p-3 p-md-4">
+        <div class="d-flex flex-column flex-sm-row gap-2 mb-3">
+          <input class="form-control" type="search" placeholder="Buscar por nombre o email…" [ngModel]="filtroTexto()"
+                 (ngModelChange)="filtroTexto.set($event)" aria-label="Buscar usuarios" maxlength="80" />
+          <select class="form-select w-auto" [ngModel]="filtroRol()" (ngModelChange)="filtroRol.set($event)" aria-label="Filtrar por rol">
+            <option value="TODOS">Todos los roles</option>
+            @for (r of roles; track r.valor) { <option [value]="r.valor">{{ r.etiqueta }}</option> }
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle tabla-ag mb-0">
+            <thead>
+              <tr><th>Usuario</th><th class="d-none d-lg-table-cell">Registro</th><th class="d-none d-md-table-cell">Temas</th><th>Rol</th><th class="text-end">Acción</th></tr>
+            </thead>
+            <tbody>
+              @for (u of usuariosFiltrados(); track u.id) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <app-avatar [nombre]="u.nombre" [color]="u.color" [tamano]="36" />
+                      <div class="text-truncate">
+                        <strong class="d-block">{{ u.nombre }} @if (u.id === auth.usuario?.id) { <span class="badge text-bg-light">Tú</span> }</strong>
+                        <small class="text-muted">{{ u.email }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="d-none d-lg-table-cell">{{ u.fechaRegistro | date: 'dd/MM/yyyy' }}</td>
+                  <td class="d-none d-md-table-cell">{{ u.totalTemas }}</td>
+                  <td>
+                    <select class="form-select form-select-sm rol-select" [ngModel]="u.rol" (ngModelChange)="cambiarRol(u.id, $event)"
+                            [disabled]="u.id === auth.usuario?.id" [attr.aria-label]="'Rol de ' + u.nombre">
+                      @for (r of roles; track r.valor) { <option [value]="r.valor">{{ r.etiqueta }}</option> }
+                    </select>
+                  </td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-outline-danger" [disabled]="u.id === auth.usuario?.id"
+                            (click)="aEliminarUsuario.set({ id: u.id, nombre: u.nombre })" [attr.aria-label]="'Eliminar a ' + u.nombre">
+                      <i class="bi bi-trash3"></i><span class="d-none d-sm-inline"> Eliminar</span>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="text-center text-muted py-4">No hay usuarios con esos filtros.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @case ('categorias') {
+      <div class="row g-4">
+        <div class="col-12 col-lg-5 order-lg-2">
+          <form class="card-ag p-4 sticky-lg-top" style="top: 90px" [formGroup]="formCategoria" (ngSubmit)="guardarCategoria()" novalidate>
+            <h2 class="h5 fw-bold mb-3">{{ editandoCategoria() ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+            <div class="mb-3">
+              <label for="nombreCat" class="form-label">Nombre</label>
+              <input id="nombreCat" class="form-control" formControlName="nombre" maxlength="80"
+                     [class.is-invalid]="formCategoria.controls.nombre.invalid && formCategoria.controls.nombre.touched" />
+              <app-error-campo [control]="formCategoria.controls.nombre" campo="El nombre" />
+            </div>
+            <div class="mb-3">
+              <label for="descCat" class="form-label">Descripción</label>
+              <textarea id="descCat" class="form-control" rows="2" formControlName="descripcion" maxlength="255"
+                        [class.is-invalid]="formCategoria.controls.descripcion.invalid && formCategoria.controls.descripcion.touched"></textarea>
+              <app-error-campo [control]="formCategoria.controls.descripcion" campo="La descripción" />
+            </div>
+            <div class="mb-3">
+              <span class="form-label d-block">Ícono</span>
+              <div class="selector-iconos">
+                @for (i of iconos; track i) {
+                  <button type="button" class="btn-icono" [class.activo]="formCategoria.controls.icono.value === i"
+                          (click)="formCategoria.controls.icono.setValue(i)" [attr.aria-label]="i">
+                    <i class="bi" [class]="i"></i>
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="mb-4">
+              <span class="form-label d-block">Color</span>
+              <div class="d-flex flex-wrap gap-2">
+                @for (c of colores; track c) {
+                  <button type="button" class="swatch" [style.background]="c" [class.activo]="formCategoria.controls.color.value === c"
+                          (click)="formCategoria.controls.color.setValue(c)" [attr.aria-label]="'Color ' + c"></button>
+                }
+              </div>
+            </div>
+            <div class="preview mb-4" [style.--cat]="formCategoria.controls.color.value">
+              <span class="cat-icono"><i class="bi" [class]="formCategoria.controls.icono.value"></i></span>
+              <strong>{{ formCategoria.controls.nombre.value || 'Vista previa' }}</strong>
+            </div>
+            <div class="d-flex gap-2">
+              @if (editandoCategoria()) {
+                <button type="button" class="btn btn-light flex-grow-1" (click)="cancelarEdicion()">Cancelar</button>
+              }
+              <button type="submit" class="btn btn-ag flex-grow-1"><i class="bi bi-check2"></i> {{ editandoCategoria() ? 'Guardar' : 'Crear categoría' }}</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="col-12 col-lg-7 order-lg-1">
+          <div class="row g-3">
+            @for (c of categorias(); track c.id) {
+              <div class="col-12 col-md-6">
+                <div class="card-ag p-3 h-100 cat-admin" [style.--cat]="c.color" [class.editando]="editandoCategoria() === c.id">
+                  <div class="d-flex gap-3 align-items-start">
+                    <span class="cat-icono"><i class="bi" [class]="c.icono"></i></span>
+                    <div class="flex-grow-1">
+                      <strong class="d-block">{{ c.nombre }}</strong>
+                      <small class="text-muted d-block">{{ c.descripcion }}</small>
+                      <small class="fw-semibold" [style.color]="c.color">{{ c.totalTemas }} temas activos</small>
+                    </div>
+                  </div>
+                  <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-sm btn-light flex-grow-1" (click)="editarCategoria(c)"><i class="bi bi-pencil"></i> Editar</button>
+                    <button class="btn btn-sm btn-outline-danger flex-grow-1" (click)="aEliminarCategoria.set(c)"><i class="bi bi-trash3"></i> Eliminar</button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<app-modal-confirmar [abierto]="aEliminarUsuario() !== null" [titulo]="'¿Eliminar a ' + (aEliminarUsuario()?.nombre ?? '') + '?'"
+                     mensaje="También se eliminarán sus temas y comentarios. Esta acción no se puede deshacer."
+                     textoBoton="Sí, eliminar" (confirmar)="eliminarUsuario()" (cancelar)="aEliminarUsuario.set(null)" />
+
+<app-modal-confirmar [abierto]="aEliminarCategoria() !== null" [titulo]="'¿Eliminar la categoría ' + (aEliminarCategoria()?.nombre ?? '') + '?'"
+                     mensaje="Solo se puede eliminar si no tiene temas." textoBoton="Eliminar"
+                     (confirmar)="eliminarCategoria()" (cancelar)="aEliminarCategoria.set(null)" />

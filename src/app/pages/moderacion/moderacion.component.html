@@ -1,0 +1,150 @@
+<section class="encabezado-pagina">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3">
+      <span class="icono-mod"><i class="bi bi-shield-check"></i></span>
+      <div>
+        <h1 class="h2 fw-bold mb-0">Panel de moderación</h1>
+        <p class="text-muted mb-0">Mantén el ágora como un lugar seguro y respetuoso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <!-- Indicadores -->
+  @let r = resumen();
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl"><div class="kpi card-ag"><i class="bi bi-journal-check text-success"></i><strong>{{ r.temasActivos }}</strong><span>Temas activos</span></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="kpi card-ag"><i class="bi bi-journal-x text-danger"></i><strong>{{ r.temasBaneados }}</strong><span>Temas baneados</span></div></div>
+    <div class="col-6 col-md-4 col-xl"><div class="kpi card-ag"><i class="bi bi-chat-dots text-success"></i><strong>{{ r.comentariosActivos }}</strong><span>Comentarios activos</span></div></div>
+    <div class="col-6 col-md-6 col-xl"><div class="kpi card-ag"><i class="bi bi-chat-square-x text-danger"></i><strong>{{ r.comentariosBaneados }}</strong><span>Comentarios baneados</span></div></div>
+    <div class="col-12 col-md-6 col-xl"><div class="kpi card-ag"><i class="bi bi-activity text-primary-ag"></i><strong>{{ r.acciones7dias }}</strong><span>Acciones (7 días)</span></div></div>
+  </div>
+
+  <div class="card-ag p-3 p-md-4">
+    <div class="d-flex flex-column flex-lg-row gap-3 justify-content-between mb-3">
+      <ul class="nav nav-pills gap-2 flex-nowrap overflow-auto" role="tablist">
+        <li class="nav-item"><button class="nav-link" [class.active]="pestana() === 'temas'" (click)="cambiarPestana('temas')"><i class="bi bi-journal-text"></i> Temas</button></li>
+        <li class="nav-item"><button class="nav-link" [class.active]="pestana() === 'comentarios'" (click)="cambiarPestana('comentarios')"><i class="bi bi-chat-left-text"></i> Comentarios</button></li>
+        <li class="nav-item"><button class="nav-link" [class.active]="pestana() === 'historial'" (click)="cambiarPestana('historial')"><i class="bi bi-clock-history"></i> Historial</button></li>
+      </ul>
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <input class="form-control" type="search" placeholder="Buscar…" [ngModel]="filtroTexto()" (ngModelChange)="filtroTexto.set($event)" aria-label="Buscar" maxlength="80" />
+        @if (pestana() === 'historial') {
+          <select class="form-select" [ngModel]="filtroTipo()" (ngModelChange)="filtroTipo.set($event)" aria-label="Tipo de contenido">
+            <option value="TODOS">Todo el contenido</option>
+            <option value="TEMA">Solo temas</option>
+            <option value="COMENTARIO">Solo comentarios</option>
+          </select>
+        } @else {
+          <select class="form-select" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)" aria-label="Estado">
+            <option value="TODOS">Todos los estados</option>
+            <option value="ACTIVO">Activos</option>
+            <option value="BANEADO">Baneados</option>
+          </select>
+        }
+      </div>
+    </div>
+
+    @switch (pestana()) {
+      @case ('temas') {
+        <div class="table-responsive">
+          <table class="table align-middle tabla-ag mb-0">
+            <thead>
+              <tr><th>Tema</th><th class="d-none d-md-table-cell">Autor</th><th class="d-none d-lg-table-cell">Categoría</th><th>Estado</th><th class="text-end">Acción</th></tr>
+            </thead>
+            <tbody>
+              @for (t of temasFiltrados(); track t.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/temas', t.id]" class="fw-semibold link-tabla">{{ t.titulo }}</a>
+                    <small class="d-block text-muted">#{{ t.id }} · {{ t.fechaCreacion | tiempoRelativo }}</small>
+                    @if (t.motivoBaneo) { <small class="d-block text-danger"><i class="bi bi-info-circle"></i> {{ t.motivoBaneo }}</small> }
+                  </td>
+                  <td class="d-none d-md-table-cell"><span class="d-flex align-items-center gap-2"><app-avatar [nombre]="t.autor?.nombre ?? '?'" [color]="t.autor?.color ?? '#999'" [tamano]="28" /> {{ t.autor?.nombre }}</span></td>
+                  <td class="d-none d-lg-table-cell">{{ t.categoria?.nombre }}</td>
+                  <td><span class="estado" [class.baneado]="t.estado === 'BANEADO'">{{ t.estado === 'ACTIVO' ? 'Activo' : 'Baneado' }}</span></td>
+                  <td class="text-end">
+                    @if (t.estado === 'ACTIVO') {
+                      <button class="btn btn-sm btn-outline-danger" (click)="aBanear.set({ tipo: 'TEMA', id: t.id, texto: t.titulo })"><i class="bi bi-slash-circle"></i><span class="d-none d-sm-inline"> Banear</span></button>
+                    } @else {
+                      <button class="btn btn-sm btn-outline-success" (click)="desbanear('TEMA', t.id)"><i class="bi bi-arrow-counterclockwise"></i><span class="d-none d-sm-inline"> Desbanear</span></button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5"><app-estado-vacio icono="bi-emoji-smile" titulo="Sin resultados" mensaje="No hay temas con esos filtros." /></td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @case ('comentarios') {
+        <div class="table-responsive">
+          <table class="table align-middle tabla-ag mb-0">
+            <thead>
+              <tr><th>Comentario</th><th class="d-none d-md-table-cell">Autor</th><th class="d-none d-lg-table-cell">En el tema</th><th>Estado</th><th class="text-end">Acción</th></tr>
+            </thead>
+            <tbody>
+              @for (c of comentariosFiltrados(); track c.id) {
+                <tr>
+                  <td class="celda-texto">
+                    <span>{{ c.contenido }}</span>
+                    <small class="d-block text-muted">#{{ c.id }} · {{ c.fecha | tiempoRelativo }}</small>
+                    @if (c.motivoBaneo) { <small class="d-block text-danger"><i class="bi bi-info-circle"></i> {{ c.motivoBaneo }}</small> }
+                  </td>
+                  <td class="d-none d-md-table-cell"><span class="d-flex align-items-center gap-2"><app-avatar [nombre]="c.autor?.nombre ?? '?'" [color]="c.autor?.color ?? '#999'" [tamano]="28" /> {{ c.autor?.nombre }}</span></td>
+                  <td class="d-none d-lg-table-cell"><a [routerLink]="['/temas', c.temaId]" class="link-tabla">{{ c.tema?.titulo }}</a></td>
+                  <td><span class="estado" [class.baneado]="c.estado === 'BANEADO'">{{ c.estado === 'ACTIVO' ? 'Activo' : 'Baneado' }}</span></td>
+                  <td class="text-end">
+                    @if (c.estado === 'ACTIVO') {
+                      <button class="btn btn-sm btn-outline-danger" (click)="aBanear.set({ tipo: 'COMENTARIO', id: c.id, texto: c.contenido })"><i class="bi bi-slash-circle"></i><span class="d-none d-sm-inline"> Banear</span></button>
+                    } @else {
+                      <button class="btn btn-sm btn-outline-success" (click)="desbanear('COMENTARIO', c.id)"><i class="bi bi-arrow-counterclockwise"></i><span class="d-none d-sm-inline"> Desbanear</span></button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5"><app-estado-vacio icono="bi-emoji-smile" titulo="Sin resultados" mensaje="No hay comentarios con esos filtros." /></td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @case ('historial') {
+        <ul class="timeline list-unstyled mb-0">
+          @for (a of historialFiltrado(); track a.id) {
+            <li [class.desbaneo]="a.accion === 'DESBANEAR'">
+              <span class="punto"><i class="bi" [class.bi-slash-circle]="a.accion === 'BANEAR'" [class.bi-arrow-counterclockwise]="a.accion === 'DESBANEAR'"></i></span>
+              <div class="d-flex flex-column flex-md-row gap-2 justify-content-between">
+                <div>
+                  <strong>{{ a.moderador?.nombre ?? 'Usuario eliminado' }}</strong>
+                  {{ a.accion === 'BANEAR' ? 'baneó' : 'desbaneó' }} {{ a.tipoContenido === 'TEMA' ? 'el tema' : 'el comentario' }} #{{ a.contenidoId }}
+                  <span class="d-block text-muted small text-truncate-2">“{{ a.descripcionContenido }}”</span>
+                  @if (a.motivo) { <span class="d-block small"><i class="bi bi-chat-quote"></i> {{ a.motivo }}</span> }
+                </div>
+                <div class="text-md-end flex-shrink-0">
+                  <small class="text-muted d-block" [title]="a.fecha | date: 'medium'">{{ a.fecha | tiempoRelativo }}</small>
+                  @if (auth.tieneRol('ADMIN')) {
+                    <button class="btn btn-sm btn-link text-danger p-0" (click)="aEliminarRegistro.set(a.id)"><i class="bi bi-trash3"></i> Eliminar registro</button>
+                  }
+                </div>
+              </div>
+            </li>
+          } @empty {
+            <app-estado-vacio icono="bi-clock-history" titulo="Historial vacío" mensaje="Aún no hay acciones de moderación." />
+          }
+        </ul>
+      }
+    }
+  </div>
+</div>
+
+<app-modal-motivo [abierto]="aBanear() !== null" [titulo]="aBanear()?.tipo === 'TEMA' ? 'Banear tema' : 'Banear comentario'"
+                  [resumen]="(aBanear()?.texto ?? '').slice(0, 120)" (confirmar)="banear($event)" (cancelar)="aBanear.set(null)" />
+
+<app-modal-confirmar [abierto]="aEliminarRegistro() !== null" titulo="¿Eliminar este registro?"
+                     mensaje="Solo se borra del historial; el contenido no cambia de estado." textoBoton="Eliminar"
+                     (confirmar)="eliminarRegistro()" (cancelar)="aEliminarRegistro.set(null)" />
