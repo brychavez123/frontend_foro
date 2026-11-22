@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
 
-/** Logo del Foro: una burbuja de conversación. */
+/** Logo de Bralomeo Foro: una burbuja de conversación. */
 @Component({
   selector: 'app-logo',
   template: `
     <span class="logo d-inline-flex align-items-center gap-2">
-      <svg [attr.width]="tamano()" [attr.height]="tamano()" viewBox="0 0 48 48" role="img" aria-label="Foro">
+      <svg [attr.width]="tamano()" [attr.height]="tamano()" viewBox="0 0 48 48" role="img" aria-label="Bralomeo Foro">
         <defs>
           <linearGradient id="foroGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#7C6CF2" />
@@ -20,7 +20,7 @@ import { Component, input } from '@angular/core';
         <rect x="12" y="28.5" width="24" height="2.6" rx="1.3" fill="#fff" />
       </svg>
       @if (conTexto()) {
-        <span class="logo-texto" [class.claro]="claro()">Foro<span class="punto">.</span></span>
+        <span class="logo-texto" [class.claro]="claro()">Bralomeo<span class="punto">.</span><span class="sub">foro</span></span>
       }
     </span>
   `,
@@ -28,6 +28,8 @@ import { Component, input } from '@angular/core';
     .logo-texto { font-weight: 800; font-size: 1.45rem; letter-spacing: -.03em; color: var(--ag-ink); }
     .logo-texto.claro { color: #fff; }
     .punto { color: var(--ag-coral); }
+    .sub { font-weight: 600; font-size: .62em; letter-spacing: .04em; text-transform: uppercase; margin-left: .25rem; color: var(--ag-primary); vertical-align: middle; }
+    .logo-texto.claro .sub { color: #ffd29d; }
   `,
 })
 export class LogoComponent {

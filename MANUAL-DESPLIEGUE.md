@@ -1,4 +1,4 @@
-# Manual de despliegue en AWS — Foro (Sistema de Foros en Línea)
+# Manual de despliegue en AWS — Bralomeo Foro (Sistema de Foros en Línea)
 
 Al terminar tendrás una EC2 con el frontend Angular y los 3 microservicios Spring Boot conectados a
 Oracle Autonomous Database. GitHub Actions construye las imágenes, las guarda en **Amazon ECR** y

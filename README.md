@@ -1,6 +1,6 @@
-# Foro — Frontend del Sistema de Foros en Línea
+# Bralomeo Foro — Frontend del Sistema de Foros en Línea
 
-Aplicación **Angular 19** del "Foro". Desarrollo Full Stack III (DSY2205) — Experiencia 2.
+Aplicación **Angular 19** de "Bralomeo Foro". Desarrollo Full Stack III (DSY2205) — Experiencia 2.
 
 > Según las instrucciones de la evaluación, el front **funciona por separado del backend**: toda la información se maneja con **listas y arreglos de Angular** (`src/app/core/data/datos-iniciales.ts`). Además se guarda una copia en `localStorage` para no perder los cambios al recargar. El botón "Restablecer datos de demostración" del pie de página vuelve a los datos de ejemplo.
 
