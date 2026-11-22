@@ -7,9 +7,9 @@ import { Coleccion } from '../state/coleccion';
 /** Equivalente en el front a ms-foro: categorías, temas y comentarios en arreglos. */
 @Injectable({ providedIn: 'root' })
 export class ForoService {
-  readonly categorias = new Coleccion<Categoria>('agora.categorias', CATEGORIAS_INICIALES);
-  readonly temas = new Coleccion<Tema>('agora.temas', TEMAS_INICIALES);
-  readonly comentarios = new Coleccion<Comentario>('agora.comentarios', COMENTARIOS_INICIALES);
+  readonly categorias = new Coleccion<Categoria>('foro.categorias', CATEGORIAS_INICIALES);
+  readonly temas = new Coleccion<Tema>('foro.temas', TEMAS_INICIALES);
+  readonly comentarios = new Coleccion<Comentario>('foro.comentarios', COMENTARIOS_INICIALES);
 
   // ---------- Categorías ----------
   crearCategoria(datos: Omit<Categoria, 'id'>): Categoria {

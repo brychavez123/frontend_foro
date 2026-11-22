@@ -9,7 +9,7 @@ import { ForoService } from './foro.service';
 @Injectable({ providedIn: 'root' })
 export class ModeracionService {
   private readonly foro = inject(ForoService);
-  readonly acciones = new Coleccion<AccionModeracion>('agora.moderacion', ACCIONES_INICIALES);
+  readonly acciones = new Coleccion<AccionModeracion>('foro.moderacion', ACCIONES_INICIALES);
 
   /** Devuelve un mensaje de error o null si la acción se aplicó. */
   moderar(tipo: TipoContenido, id: number, accion: TipoAccion, moderadorId: number, motivo?: string): string | null {
