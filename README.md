@@ -81,4 +81,6 @@ docker run -p 8080:80 frontend-foro   # http://localhost:8080
 ```
 
 ## Despliegue en AWS
-El workflow `.github/workflows/deploy-aws.yml` corre los tests, publica la imagen en **Amazon ECR** y la despliega en la **EC2** por Systems Manager en cada push a `main`. El nombre y el puerto del servicio están en `aws/servicio.env`. Paso a paso: `aws/DESPLIEGUE_AWS.md` en la carpeta raíz del proyecto.
+- [`ec2/foro-ec2-stack.yml`](ec2/foro-ec2-stack.yml): plantilla CloudFormation que crea la EC2 (Docker + Nginx), el Security Group (solo puerto 80) y el bucket privado del Wallet. Nginx publica el front y las 3 APIs bajo una sola URL.
+- `.github/workflows/deploy-aws.yml`: imagen en ECR y despliegue por SSM con rollback en cada push a `main`. El contenedor queda en `127.0.0.1:4000`.
+- **Paso a paso: [MANUAL-DESPLIEGUE.md](MANUAL-DESPLIEGUE.md)**
