@@ -1,0 +1,122 @@
+<!-- Hero -->
+<section class="hero">
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-12 col-lg-7 text-center text-lg-start">
+        <span class="eyebrow"><i class="bi bi-stars"></i> La plaza de la comunidad</span>
+        <h1 class="display-titulo mt-3">
+          Conversa, aprende y <span class="resaltado">comparte</span> lo que te apasiona.
+        </h1>
+        <p class="lead texto-hero mt-3 mb-4">
+          Ágora es un foro para preguntar sin miedo, responder con buena onda y descubrir temas de tecnología,
+          videojuegos, deportes, música, cine y educación.
+        </p>
+        <form class="buscador-hero mx-auto mx-lg-0" role="search" (ngSubmit)="buscar()">
+          <i class="bi bi-search"></i>
+          <input type="search" name="q" class="form-control" placeholder="¿Sobre qué quieres conversar hoy?"
+                 [(ngModel)]="busqueda" maxlength="80" aria-label="Buscar en el foro" />
+          <button class="btn btn-ag" type="submit">Buscar</button>
+        </form>
+        @if (facade.estadisticas$ | async; as e) {
+          <div class="stats d-flex justify-content-center justify-content-lg-start gap-4 mt-4">
+            <div><strong>{{ e.temas }}</strong><span>temas</span></div>
+            <div><strong>{{ e.comentarios }}</strong><span>respuestas</span></div>
+            <div><strong>{{ e.usuarios }}</strong><span>miembros</span></div>
+          </div>
+        }
+      </div>
+
+      <div class="col-12 col-lg-5 d-none d-md-block">
+        <div class="burbujas" aria-hidden="true">
+          <div class="burbuja b1"><i class="bi bi-cpu"></i> ¿Rojos o marrones? 🤔</div>
+          <div class="burbuja b2"><i class="bi bi-controller"></i> ¡Ese indie es una joya!</div>
+          <div class="burbuja b3"><i class="bi bi-trophy"></i> 10K en 8 semanas 💪</div>
+          <div class="burbuja b4"><i class="bi bi-music-note-beamed"></i> Pasen su playlist 🎧</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categorías -->
+<section class="container mt-5">
+  <div class="d-flex align-items-end justify-content-between mb-3">
+    <div>
+      <h2 class="seccion-titulo">Explora por categoría</h2>
+      <p class="text-muted mb-0">Elige un tema y únete a la conversación.</p>
+    </div>
+    <a routerLink="/categorias" class="link-ag d-none d-sm-inline">Ver todas <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-3">
+    @for (c of facade.categoriasConConteo$ | async; track c.id) {
+      <div class="col-6 col-md-4 col-lg-2">
+        <a class="cat-tile" [routerLink]="['/categorias', c.id]" [style.--cat]="c.color">
+          <span class="cat-icono"><i class="bi" [class]="c.icono"></i></span>
+          <strong>{{ c.nombre }}</strong>
+          <small>{{ c.totalTemas }} {{ c.totalTemas === 1 ? 'tema' : 'temas' }}</small>
+        </a>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Temas recientes + barra lateral -->
+<section class="container mt-5">
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="d-flex align-items-end justify-content-between mb-3">
+        <h2 class="seccion-titulo mb-0">Lo más reciente</h2>
+        <a routerLink="/buscar" class="link-ag">Ver todos <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="row g-3">
+        @for (t of recientes$ | async; track t.id) {
+          <div class="col-12 col-md-6">
+            <app-tema-card [tema]="t" />
+          </div>
+        }
+      </div>
+    </div>
+
+    <aside class="col-12 col-lg-4">
+      @if ((facade.usuario$ | async) === null) {
+        <div class="cta card-ag p-4 mb-4">
+          <h3 class="h5 fw-bold">Únete a Ágora</h3>
+          <p class="mb-3">Crea tu cuenta gratis para publicar temas, comentar y dar "me gusta".</p>
+          <div class="d-grid gap-2">
+            <a routerLink="/registro" class="btn btn-light fw-semibold">Crear mi cuenta</a>
+            <a routerLink="/login" class="btn btn-outline-light">Ya tengo cuenta</a>
+          </div>
+        </div>
+      } @else {
+        <div class="cta card-ag p-4 mb-4">
+          <h3 class="h5 fw-bold">¿Tienes algo que contar?</h3>
+          <p class="mb-3">Abre un tema nuevo y deja que la comunidad responda.</p>
+          <a routerLink="/temas/nuevo" class="btn btn-light fw-semibold w-100"><i class="bi bi-plus-lg"></i> Publicar tema</a>
+        </div>
+      }
+
+      <div class="card-ag p-4 mb-4">
+        <h3 class="h6 fw-bold mb-3"><i class="bi bi-fire text-coral"></i> Tendencias</h3>
+        <ol class="tendencias list-unstyled mb-0">
+          @for (t of populares$ | async; track t.id; let i = $index) {
+            <li>
+              <span class="num">{{ i + 1 }}</span>
+              <a [routerLink]="['/temas', t.id]">{{ t.titulo }}</a>
+              <small class="text-muted d-block"><i class="bi bi-heart-fill text-coral"></i> {{ t.likes.length }} · {{ t.categoria?.nombre }}</small>
+            </li>
+          }
+        </ol>
+      </div>
+
+      <div class="card-ag p-4">
+        <h3 class="h6 fw-bold mb-3"><i class="bi bi-people text-primary-ag"></i> Comunidad</h3>
+        <div class="d-flex flex-wrap gap-2">
+          @for (u of destacados$ | async; track u.id) {
+            <app-avatar [nombre]="u.nombre" [color]="u.color" [tamano]="42" />
+          }
+        </div>
+        <p class="small text-muted mt-3 mb-0">Respeta las normas: los moderadores pueden banear contenido ofensivo o ilegal.</p>
+      </div>
+    </aside>
+  </div>
+</section>

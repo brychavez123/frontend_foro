@@ -1,0 +1,195 @@
+@if (tema(); as t) {
+  @if (t.estado === 'BANEADO' && !puedeModerar()) {
+    <div class="container py-5">
+      <app-estado-vacio icono="bi-shield-exclamation" titulo="Este tema fue retirado por moderación"
+                        mensaje="El contenido incumplía las normas de la comunidad.">
+        <a class="btn btn-ag" routerLink="/">Volver al inicio</a>
+      </app-estado-vacio>
+    </div>
+  } @else {
+    <div class="container py-4" [style.--cat]="t.categoria?.color">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/">Inicio</a></li>
+          <li class="breadcrumb-item"><a [routerLink]="['/categorias', t.categoriaId]">{{ t.categoria?.nombre }}</a></li>
+          <li class="breadcrumb-item active text-truncate" aria-current="page">{{ t.titulo }}</li>
+        </ol>
+      </nav>
+
+      <div class="row g-4">
+        <!-- Tema -->
+        <div class="col-12 col-lg-8">
+          <article class="card-ag p-4 p-md-5 tema" [class.baneado]="t.estado === 'BANEADO'">
+            @if (t.estado === 'BANEADO') {
+              <div class="alert alert-danger d-flex flex-column flex-sm-row gap-2 align-items-sm-center">
+                <i class="bi bi-slash-circle fs-4"></i>
+                <div class="flex-grow-1"><strong>Tema baneado.</strong> Motivo: {{ t.motivoBaneo }}</div>
+                <button class="btn btn-sm btn-success" (click)="desbanear('TEMA', t.id)"><i class="bi bi-arrow-counterclockwise"></i> Desbanear</button>
+              </div>
+            }
+
+            <a class="chip-cat mb-3" [routerLink]="['/categorias', t.categoriaId]">
+              <i class="bi" [class]="t.categoria?.icono"></i> {{ t.categoria?.nombre }}
+            </a>
+            <h1 class="titulo-tema">{{ t.titulo }}</h1>
+
+            <div class="d-flex align-items-center gap-3 my-4 flex-wrap">
+              <app-avatar [nombre]="t.autor?.nombre ?? '?'" [color]="t.autor?.color ?? '#999'" [tamano]="44" />
+              <div>
+                <strong class="d-block">{{ t.autor?.nombre ?? 'Usuario eliminado' }}</strong>
+                <small class="text-muted" [title]="t.fechaCreacion | date: 'full'">
+                  {{ t.fechaCreacion | tiempoRelativo }} · <i class="bi bi-eye"></i> {{ t.vistas }} vistas
+                </small>
+              </div>
+            </div>
+
+            <p class="contenido">{{ t.contenido }}</p>
+
+            <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+              <button class="btn btn-like" [class.activo]="meGusta()" (click)="alternarLike()" [attr.aria-pressed]="meGusta()">
+                <i class="bi" [class.bi-heart-fill]="meGusta()" [class.bi-heart]="!meGusta()"></i> {{ t.likes.length }} Me gusta
+              </button>
+              <a class="btn btn-light" href="#respuestas"><i class="bi bi-chat"></i> {{ t.totalComentarios }} respuestas</a>
+
+              <div class="ms-sm-auto d-flex flex-wrap gap-2">
+                @if (esAutorOAdmin()) {
+                  <a class="btn btn-outline-ag" [routerLink]="['/temas', t.id, 'editar']"><i class="bi bi-pencil"></i> Editar</a>
+                  <button class="btn btn-outline-danger" (click)="pendiente.set({ tipo: 'eliminar-tema' })"><i class="bi bi-trash3"></i> Eliminar</button>
+                }
+                @if (puedeModerar() && t.estado === 'ACTIVO') {
+                  <button class="btn btn-outline-danger" (click)="pendiente.set({ tipo: 'banear-tema' })"><i class="bi bi-slash-circle"></i> Banear</button>
+                }
+              </div>
+            </div>
+          </article>
+
+          <!-- Respuestas -->
+          <section id="respuestas" class="mt-4">
+            <h2 class="h5 fw-bold mb-3">Respuestas ({{ comentarios().length }})</h2>
+
+            @for (c of comentarios(); track c.id) {
+              <div class="comentario card-ag p-3 p-md-4 mb-3" [class.baneado]="c.estado === 'BANEADO'">
+                <div class="d-flex gap-3">
+                  <app-avatar [nombre]="c.autor?.nombre ?? '?'" [color]="c.autor?.color ?? '#999'" [tamano]="38" />
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                      <strong>{{ c.autor?.nombre ?? 'Usuario eliminado' }}</strong>
+                      @if (c.usuarioId === t.usuarioId) { <span class="badge text-bg-light">Autor</span> }
+                      @if (c.autor?.rol === 'MODERADOR' || c.autor?.rol === 'ADMIN') {
+                        <span class="badge badge-mod"><i class="bi bi-shield-check"></i> {{ c.autor?.rol === 'ADMIN' ? 'Admin' : 'Moderador' }}</span>
+                      }
+                      <small class="text-muted">{{ c.fecha | tiempoRelativo }}</small>
+                    </div>
+
+                    @if (c.estado === 'BANEADO') {
+                      <div class="small text-danger mt-1"><i class="bi bi-slash-circle"></i> Baneado: {{ c.motivoBaneo }}</div>
+                    }
+
+                    @if (editandoId() === c.id) {
+                      <textarea class="form-control mt-2" rows="3" [(ngModel)]="textoEdicion" maxlength="1000" aria-label="Editar comentario"></textarea>
+                      <div class="d-flex gap-2 mt-2">
+                        <button class="btn btn-sm btn-ag" (click)="guardarEdicion()">Guardar</button>
+                        <button class="btn btn-sm btn-light" (click)="editandoId.set(null)">Cancelar</button>
+                      </div>
+                    } @else {
+                      <p class="mb-2 mt-1 texto-comentario">{{ c.contenido }}</p>
+                    }
+
+                    <div class="acciones d-flex flex-wrap gap-3 small">
+                      @if (puedeEditarComentario(c) && editandoId() !== c.id) {
+                        <button class="btn btn-link p-0" (click)="editar(c)"><i class="bi bi-pencil"></i> Editar</button>
+                        <button class="btn btn-link p-0 text-danger" (click)="pendiente.set({ tipo: 'eliminar-comentario', id: c.id })"><i class="bi bi-trash3"></i> Eliminar</button>
+                      }
+                      @if (puedeModerar()) {
+                        @if (c.estado === 'ACTIVO') {
+                          <button class="btn btn-link p-0 text-danger" (click)="pendiente.set({ tipo: 'banear-comentario', id: c.id, texto: c.contenido })"><i class="bi bi-slash-circle"></i> Banear</button>
+                        } @else {
+                          <button class="btn btn-link p-0 text-success" (click)="desbanear('COMENTARIO', c.id)"><i class="bi bi-arrow-counterclockwise"></i> Desbanear</button>
+                        }
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            } @empty {
+              <div class="card-ag p-4 text-center text-muted mb-3">
+                <i class="bi bi-chat-heart fs-2 d-block mb-2"></i> Nadie ha respondido aún. ¡Sé la primera persona!
+              </div>
+            }
+
+            <!-- Formulario de respuesta -->
+            @if (usuario(); as u) {
+              @if (t.estado === 'ACTIVO') {
+                <form class="card-ag p-3 p-md-4" [formGroup]="formComentario" (ngSubmit)="comentar()" novalidate>
+                  <div class="d-flex gap-3">
+                    <app-avatar class="d-none d-sm-block" [nombre]="u.nombre" [color]="u.color" [tamano]="38" />
+                    <div class="flex-grow-1">
+                      <label for="respuesta" class="form-label fw-semibold">Tu respuesta</label>
+                      <textarea id="respuesta" class="form-control" rows="3" formControlName="contenido" maxlength="1000"
+                                placeholder="Comparte tu opinión con respeto…"
+                                [class.is-invalid]="formComentario.controls.contenido.invalid && formComentario.controls.contenido.touched"></textarea>
+                      <div class="d-flex justify-content-between align-items-start mt-1">
+                        <app-error-campo [control]="formComentario.controls.contenido" campo="La respuesta" />
+                        <small class="text-muted ms-auto">{{ formComentario.controls.contenido.value.length }}/1000</small>
+                      </div>
+                      <div class="text-end mt-2">
+                        <button class="btn btn-ag" type="submit"><i class="bi bi-send"></i> Responder</button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              }
+            } @else {
+              <div class="card-ag p-4 text-center">
+                <p class="mb-3">Inicia sesión para unirte a la conversación.</p>
+                <a class="btn btn-ag" routerLink="/login" [queryParams]="{ volver: '/temas/' + t.id }">Ingresar</a>
+              </div>
+            }
+          </section>
+        </div>
+
+        <!-- Lateral -->
+        <aside class="col-12 col-lg-4">
+          <div class="card-ag p-4 mb-4 autor-card">
+            <h2 class="h6 fw-bold text-muted text-uppercase small mb-3">Sobre el autor</h2>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <app-avatar [nombre]="t.autor?.nombre ?? '?'" [color]="t.autor?.color ?? '#999'" [tamano]="56" />
+              <div>
+                <strong class="d-block">{{ t.autor?.nombre }}</strong>
+                <small class="text-muted">Miembro desde {{ t.autor?.fechaRegistro | date: 'MMMM yyyy' }}</small>
+              </div>
+            </div>
+            <p class="small text-muted mb-0">{{ t.autor?.bio || 'Este usuario aún no escribe su biografía.' }}</p>
+          </div>
+          <div class="card-ag p-4">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-info-circle text-primary-ag"></i> Normas del foro</h2>
+            <ul class="small text-muted mb-0 ps-3">
+              <li>Trata a los demás como te gustaría que te trataran.</li>
+              <li>No publiques contenido ilegal, spam ni datos personales.</li>
+              <li>Los moderadores pueden banear lo que incumpla estas normas.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  }
+
+  <app-modal-confirmar
+    [abierto]="pendiente()?.tipo === 'eliminar-tema' || pendiente()?.tipo === 'eliminar-comentario'"
+    [titulo]="pendiente()?.tipo === 'eliminar-tema' ? '¿Eliminar este tema?' : '¿Eliminar este comentario?'"
+    [mensaje]="pendiente()?.tipo === 'eliminar-tema' ? 'También se eliminarán todas sus respuestas. Esta acción no se puede deshacer.' : 'Esta acción no se puede deshacer.'"
+    textoBoton="Sí, eliminar"
+    (confirmar)="confirmar()" (cancelar)="pendiente.set(null)" />
+
+  <app-modal-motivo
+    [abierto]="pendiente()?.tipo === 'banear-tema' || pendiente()?.tipo === 'banear-comentario'"
+    [titulo]="pendiente()?.tipo === 'banear-tema' ? 'Banear tema' : 'Banear comentario'"
+    [resumen]="resumenBaneo"
+    (confirmar)="banear($event)" (cancelar)="pendiente.set(null)" />
+} @else {
+  <div class="container py-5">
+    <app-estado-vacio icono="bi-question-circle" titulo="Tema no encontrado" mensaje="Puede que haya sido eliminado por su autor.">
+      <a class="btn btn-ag" routerLink="/">Volver al inicio</a>
+    </app-estado-vacio>
+  </div>
+}

@@ -1,0 +1,93 @@
+<section class="encabezado-pagina">
+  <div class="container">
+    <h1 class="h2 fw-bold mb-1">{{ editando ? 'Editar tema' : 'Publicar un tema nuevo' }}</h1>
+    <p class="text-muted mb-0">Un buen título y un poco de contexto ayudan a recibir mejores respuestas.</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card-ag p-4 p-md-5">
+        <ul class="nav nav-pills mb-4 gap-2" role="tablist">
+          <li class="nav-item"><button type="button" class="nav-link" [class.active]="!vistaPrevia" (click)="vistaPrevia = false"><i class="bi bi-pencil"></i> Escribir</button></li>
+          <li class="nav-item"><button type="button" class="nav-link" [class.active]="vistaPrevia" (click)="vistaPrevia = true"><i class="bi bi-eye"></i> Vista previa</button></li>
+        </ul>
+
+        @if (vistaPrevia) {
+          <div class="vista-previa">
+            @if (categoriaSeleccionada; as c) {
+              <span class="badge rounded-pill mb-2" [style.background]="c.color"><i class="bi" [class]="c.icono"></i> {{ c.nombre }}</span>
+            }
+            <h2 class="fw-bold">{{ form.controls.titulo.value || 'Tu título aparecerá aquí' }}</h2>
+            <p class="text-muted" style="white-space: pre-line">{{ form.controls.contenido.value || 'Y aquí el contenido de tu tema…' }}</p>
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="guardar()" novalidate [hidden]="vistaPrevia">
+          <div class="mb-3">
+            <label for="titulo" class="form-label">Título</label>
+            <input id="titulo" class="form-control form-control-lg" formControlName="titulo" maxlength="150"
+                   placeholder="Ej: ¿Qué teclado mecánico recomiendan para programar?"
+                   [class.is-invalid]="form.controls.titulo.invalid && form.controls.titulo.touched" />
+            <div class="d-flex">
+              <app-error-campo [control]="form.controls.titulo" campo="El título" />
+              <small class="text-muted ms-auto mt-1">{{ form.controls.titulo.value.length }}/150</small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="categoria" class="form-label">Categoría</label>
+            <select id="categoria" class="form-select" formControlName="categoriaId"
+                    [class.is-invalid]="form.controls.categoriaId.invalid && form.controls.categoriaId.touched">
+              <option [ngValue]="0" disabled>Elige una categoría…</option>
+              @for (c of categorias(); track c.id) {
+                <option [ngValue]="c.id">{{ c.nombre }}</option>
+              }
+            </select>
+            @if (form.controls.categoriaId.invalid && form.controls.categoriaId.touched) {
+              <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle me-1"></i>Debes elegir una categoría</div>
+            }
+          </div>
+
+          <div class="mb-4">
+            <label for="contenido" class="form-label">Contenido</label>
+            <textarea id="contenido" class="form-control" rows="8" formControlName="contenido" maxlength="4000"
+                      placeholder="Cuéntanos con detalle: qué necesitas, qué probaste, qué opinas…"
+                      [class.is-invalid]="form.controls.contenido.invalid && form.controls.contenido.touched"></textarea>
+            <div class="d-flex">
+              <app-error-campo [control]="form.controls.contenido" campo="El contenido" />
+              <small class="text-muted ms-auto mt-1">{{ form.controls.contenido.value.length }}/4000</small>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column-reverse flex-sm-row gap-2 justify-content-end">
+            <a class="btn btn-light btn-lg" [routerLink]="editando ? ['/temas', id()] : ['/']">Cancelar</a>
+            <button class="btn btn-ag btn-lg" type="submit">
+              <i class="bi" [class.bi-send]="!editando" [class.bi-check2]="editando"></i> {{ editando ? 'Guardar cambios' : 'Publicar tema' }}
+            </button>
+          </div>
+        </form>
+
+        @if (vistaPrevia) {
+          <div class="text-end mt-4">
+            <button class="btn btn-ag btn-lg" type="button" (click)="guardar()">{{ editando ? 'Guardar cambios' : 'Publicar tema' }}</button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <aside class="col-12 col-lg-4">
+      <div class="card-ag p-4 tips">
+        <h2 class="h6 fw-bold mb-3"><i class="bi bi-lightbulb text-warning"></i> Consejos para un buen tema</h2>
+        <ul class="list-unstyled small mb-0">
+          <li><i class="bi bi-check2"></i> Título claro de 10 a 150 caracteres</li>
+          <li><i class="bi bi-check2"></i> Elige la categoría correcta</li>
+          <li><i class="bi bi-check2"></i> Explica el contexto (mínimo 20 caracteres)</li>
+          <li><i class="bi bi-check2"></i> Revisa la vista previa antes de publicar</li>
+          <li><i class="bi bi-x"></i> Nada de spam, datos personales ni contenido ilegal</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>

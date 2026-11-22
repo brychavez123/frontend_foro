@@ -1,0 +1,48 @@
+.nav-ag {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--ag-line);
+  padding: 0.6rem 0;
+}
+
+.nav-link {
+  color: var(--ag-ink-soft);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.45rem 0.8rem !important;
+}
+.nav-link:hover { color: var(--ag-primary); background: var(--ag-primary-soft); }
+.nav-link.activo { color: var(--ag-primary); background: var(--ag-primary-soft); }
+
+.buscador { position: relative; }
+.buscador i { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--ag-muted); }
+.buscador input { padding-left: 2.3rem; border-radius: 999px; background: var(--ag-bg); border-color: transparent; min-width: 220px; }
+.buscador input:focus { background: #fff; }
+
+.btn-usuario { border: 1px solid var(--ag-line); border-radius: 999px; padding: 0.25rem 0.75rem 0.25rem 0.3rem; background: #fff; }
+
+.rol-chip { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ag-muted); }
+.rol-chip[data-rol='ADMIN'] { color: var(--ag-primary); }
+.rol-chip[data-rol='MODERADOR'] { color: #138a74; }
+
+/* Menú desplegable del usuario (hover en escritorio, siempre visible en móvil) */
+.dropdown-ag { position: relative; }
+.menu-usuario {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; padding: 0.4rem;
+  background: #fff; border-radius: 14px; box-shadow: var(--ag-shadow-lg); border: 1px solid var(--ag-line);
+  opacity: 0; visibility: hidden; transform: translateY(6px); transition: 0.18s; z-index: 1050;
+}
+.dropdown-ag:hover .menu-usuario, .dropdown-ag:focus-within .menu-usuario { opacity: 1; visibility: visible; transform: none; }
+.menu-usuario a, .menu-usuario button {
+  display: flex; gap: 0.6rem; align-items: center; width: 100%; padding: 0.55rem 0.75rem; border-radius: 10px;
+  color: var(--ag-ink); text-decoration: none; background: none; border: 0; font-size: 0.92rem; text-align: left;
+}
+.menu-usuario a:hover, .menu-usuario button:hover { background: var(--ag-primary-soft); color: var(--ag-primary); }
+
+@media (max-width: 991.98px) {
+  .navbar-collapse { padding: 0.75rem 0 0.5rem; }
+  .buscador input { min-width: 0; width: 100%; }
+  .buscador { width: 100%; }
+  .menu-usuario { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; margin-top: 0.5rem; }
+  .btn-usuario { width: 100%; }
+}

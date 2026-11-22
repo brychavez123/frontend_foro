@@ -1,0 +1,79 @@
+<section class="auth-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+        <div class="auth-card p-4 p-sm-5">
+          <div class="icono-paso mx-auto mb-3">
+            <i class="bi" [class.bi-key]="paso === 1" [class.bi-envelope-paper]="paso === 2" [class.bi-check2-circle]="paso === 3"></i>
+          </div>
+          <h1 class="h3 fw-bold text-center mb-1">Recuperar contraseña</h1>
+
+          <!-- Indicador de pasos -->
+          <ol class="pasos list-unstyled d-flex justify-content-center gap-2 my-4" aria-label="Progreso">
+            @for (n of [1, 2, 3]; track n) {
+              <li [class.activo]="paso >= n" [attr.aria-current]="paso === n ? 'step' : null">{{ n }}</li>
+            }
+          </ol>
+
+          @switch (paso) {
+            @case (1) {
+              <p class="text-muted text-center mb-4">Ingresa el email de tu cuenta y te enviaremos un código de verificación.</p>
+              <form [formGroup]="formEmail" (ngSubmit)="enviarCodigo()" novalidate>
+                <label for="email" class="form-label">Email</label>
+                <input id="email" type="email" class="form-control form-control-lg" formControlName="email" placeholder="nombre@correo.cl"
+                       autocomplete="email" [class.is-invalid]="formEmail.controls.email.invalid && formEmail.controls.email.touched" />
+                <app-error-campo [control]="formEmail.controls.email" campo="El email" />
+                <button class="btn btn-ag btn-lg w-100 mt-4" type="submit"><i class="bi bi-send"></i> Enviar código</button>
+              </form>
+            }
+            @case (2) {
+              <p class="text-muted text-center mb-4">
+                Enviamos un código de 6 dígitos a <strong>{{ email }}</strong>. Escríbelo y elige tu nueva contraseña.
+              </p>
+              <form [formGroup]="formNueva" (ngSubmit)="cambiarPassword()" novalidate>
+                <div class="mb-3">
+                  <label for="codigo" class="form-label">Código de verificación</label>
+                  <input id="codigo" class="form-control form-control-lg text-center codigo" formControlName="codigo" inputmode="numeric"
+                         maxlength="6" placeholder="••••••" autocomplete="one-time-code"
+                         [class.is-invalid]="formNueva.controls.codigo.invalid && formNueva.controls.codigo.touched" />
+                  <app-error-campo [control]="formNueva.controls.codigo" campo="El código" />
+                </div>
+                <div class="mb-3">
+                  <label for="password" class="form-label">Nueva contraseña</label>
+                  <div class="input-group">
+                    <input id="password" [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="password"
+                           autocomplete="new-password" [maxlength]="20"
+                           [class.is-invalid]="formNueva.controls.password.invalid && formNueva.controls.password.touched" />
+                    <button class="btn btn-outline-secondary" type="button" (click)="verPassword = !verPassword" aria-label="Mostrar u ocultar contraseña">
+                      <i class="bi" [class.bi-eye]="!verPassword" [class.bi-eye-slash]="verPassword"></i>
+                    </button>
+                  </div>
+                  <app-error-campo [control]="formNueva.controls.password" campo="La contraseña" />
+                  <app-password-fuerza [password]="password()" />
+                </div>
+                <div class="mb-4">
+                  <label for="confirmar" class="form-label">Confirmar contraseña</label>
+                  <input id="confirmar" [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="confirmar"
+                         autocomplete="new-password" [maxlength]="20"
+                         [class.is-invalid]="formNueva.hasError('noCoinciden') && formNueva.controls.confirmar.touched" />
+                  <app-error-campo [control]="formNueva.controls.confirmar" campo="La confirmación" />
+                  @if (formNueva.hasError('noCoinciden') && formNueva.controls.confirmar.touched) {
+                    <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle me-1"></i>Las contraseñas no coinciden</div>
+                  }
+                </div>
+                <button class="btn btn-ag btn-lg w-100" type="submit"><i class="bi bi-shield-check"></i> Cambiar contraseña</button>
+                <button class="btn btn-link w-100 mt-2" type="button" (click)="paso = 1">Usar otro email</button>
+              </form>
+            }
+            @case (3) {
+              <p class="text-center text-muted mb-4">¡Todo listo! Tu contraseña se actualizó correctamente.</p>
+              <button class="btn btn-ag btn-lg w-100" type="button" (click)="irALogin()">Ir a iniciar sesión</button>
+            }
+          }
+
+          <p class="text-center small mt-4 mb-0"><a routerLink="/login" class="link-ag"><i class="bi bi-arrow-left"></i> Volver al inicio de sesión</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
