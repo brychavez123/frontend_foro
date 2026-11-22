@@ -79,3 +79,6 @@ npm start                       # http://localhost:4200
 docker build -t frontend-foro .
 docker run -p 8080:80 frontend-foro   # http://localhost:8080
 ```
+
+## Despliegue en AWS
+El workflow `.github/workflows/deploy-aws.yml` corre los tests, publica la imagen en **Amazon ECR** y la despliega en la **EC2** por Systems Manager en cada push a `main`. El nombre y el puerto del servicio están en `aws/servicio.env`. Paso a paso: `aws/DESPLIEGUE_AWS.md` en la carpeta raíz del proyecto.
