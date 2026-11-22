@@ -1,0 +1,98 @@
+<section class="auth-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-11 col-xl-10">
+        <div class="auth-card row g-0">
+          <div class="col-lg-4 auth-lado d-none d-lg-flex">
+            <app-logo [claro]="true" />
+            <div>
+              <h2 class="h3 fw-bold">Únete a la conversación</h2>
+              <p class="mb-0">Crear tu cuenta toma menos de un minuto.</p>
+            </div>
+            <ul class="list-unstyled small mb-0">
+              <li><i class="bi bi-shield-lock"></i> Tu contraseña se valida con 7 reglas de seguridad</li>
+              <li><i class="bi bi-people"></i> Comunidad moderada y respetuosa</li>
+              <li><i class="bi bi-emoji-smile"></i> Gratis, siempre</li>
+            </ul>
+          </div>
+
+          <div class="col-12 col-lg-8 p-4 p-sm-5">
+            <h1 class="h3 fw-bold mb-1">Crear cuenta</h1>
+            <p class="text-muted mb-4">¿Ya tienes una? <a routerLink="/login" class="link-ag">Inicia sesión</a></p>
+
+            <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label for="nombre" class="form-label">Nombre completo</label>
+                  <input id="nombre" class="form-control" formControlName="nombre" autocomplete="name" placeholder="Ej: Sofía Rojas"
+                         maxlength="60" [class.is-invalid]="form.controls.nombre.invalid && form.controls.nombre.touched" />
+                  <app-error-campo [control]="form.controls.nombre" campo="El nombre" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="fecha" class="form-label">Fecha de nacimiento</label>
+                  <input id="fecha" type="date" class="form-control" formControlName="fechaNacimiento" [max]="hoy"
+                         [class.is-invalid]="form.controls.fechaNacimiento.invalid && form.controls.fechaNacimiento.touched" />
+                  <app-error-campo [control]="form.controls.fechaNacimiento" campo="La fecha de nacimiento" />
+                </div>
+
+                <div class="col-12">
+                  <label for="email" class="form-label">Email</label>
+                  <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+                         placeholder="nombre@correo.cl" maxlength="150"
+                         [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched"
+                         [class.is-valid]="form.controls.email.valid && form.controls.email.touched" />
+                  <app-error-campo [control]="form.controls.email" campo="El email" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="password" class="form-label">Contraseña</label>
+                  <div class="input-group">
+                    <input id="password" [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="password"
+                           autocomplete="new-password" [maxlength]="20"
+                           [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched" />
+                    <button class="btn btn-outline-secondary" type="button" (click)="verPassword = !verPassword"
+                            [attr.aria-label]="verPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                      <i class="bi" [class.bi-eye]="!verPassword" [class.bi-eye-slash]="verPassword"></i>
+                    </button>
+                  </div>
+                  <app-error-campo [control]="form.controls.password" campo="La contraseña" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="confirmar" class="form-label">Confirmar contraseña</label>
+                  <input id="confirmar" [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="confirmar"
+                         autocomplete="new-password" [maxlength]="20"
+                         [class.is-invalid]="(form.controls.confirmar.invalid && form.controls.confirmar.touched) || noCoinciden" />
+                  <app-error-campo [control]="form.controls.confirmar" campo="La confirmación" />
+                  @if (noCoinciden) {
+                    <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle me-1"></i>Las contraseñas no coinciden</div>
+                  }
+                </div>
+
+                <div class="col-12">
+                  <app-password-fuerza [password]="password()" />
+                </div>
+
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="terminos" formControlName="terminos"
+                           [class.is-invalid]="form.controls.terminos.invalid && form.controls.terminos.touched" />
+                    <label class="form-check-label" for="terminos">
+                      Acepto las normas de la comunidad: respeto, nada de contenido ilegal ni ofensivo.
+                    </label>
+                  </div>
+                  <app-error-campo [control]="form.controls.terminos" campo="Las normas" />
+                </div>
+
+                <div class="col-12">
+                  <button class="btn btn-ag btn-lg w-100" type="submit"><i class="bi bi-person-plus"></i> Crear mi cuenta</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

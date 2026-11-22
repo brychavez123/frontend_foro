@@ -1,0 +1,142 @@
+@if (usuario(); as u) {
+  <section class="portada" [style.--color]="formDatos.controls.color.value || u.color">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row align-items-center gap-4 text-center text-md-start">
+        <app-avatar [nombre]="formDatos.controls.nombre.value || u.nombre" [color]="formDatos.controls.color.value || u.color" [tamano]="104" />
+        <div class="flex-grow-1">
+          <span class="rol-badge"><i class="bi" [class]="etiquetaRol()?.icono"></i> {{ etiquetaRol()?.etiqueta }}</span>
+          <h1 class="h2 fw-bold mt-2 mb-1">{{ u.nombre }}</h1>
+          <p class="mb-0 opacity-75">{{ u.bio || 'Agrega una biografía para que la comunidad te conozca.' }}</p>
+        </div>
+        <div class="d-flex gap-4 stats-perfil">
+          <div><strong>{{ misTemas().length }}</strong><span>temas</span></div>
+          <div><strong>{{ totalLikes() }}</strong><span>me gusta</span></div>
+          <div><strong>{{ u.fechaRegistro | date: 'MMM yy' }}</strong><span>miembro</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <ul class="nav nav-pills tabs-perfil gap-2 mb-4 flex-nowrap overflow-auto" role="tablist">
+      <li class="nav-item"><button class="nav-link" [class.active]="seccion() === 'datos'" (click)="seccion.set('datos')"><i class="bi bi-person"></i> Mis datos</button></li>
+      <li class="nav-item"><button class="nav-link" [class.active]="seccion() === 'seguridad'" (click)="seccion.set('seguridad')"><i class="bi bi-shield-lock"></i> Seguridad</button></li>
+      <li class="nav-item"><button class="nav-link" [class.active]="seccion() === 'temas'" (click)="seccion.set('temas')"><i class="bi bi-journal-text"></i> Mis temas</button></li>
+    </ul>
+
+    @switch (seccion()) {
+      @case ('datos') {
+        <div class="row justify-content-center">
+          <div class="col-12 col-lg-9">
+            <form class="card-ag p-4 p-md-5" [formGroup]="formDatos" (ngSubmit)="guardarDatos()" novalidate>
+              <h2 class="h5 fw-bold mb-4">Modificar perfil</h2>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label for="nombre" class="form-label">Nombre completo</label>
+                  <input id="nombre" class="form-control" formControlName="nombre" maxlength="60"
+                         [class.is-invalid]="formDatos.controls.nombre.invalid && formDatos.controls.nombre.touched" />
+                  <app-error-campo [control]="formDatos.controls.nombre" campo="El nombre" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="email" class="form-label">Email</label>
+                  <input id="email" type="email" class="form-control" formControlName="email" maxlength="150"
+                         [class.is-invalid]="formDatos.controls.email.invalid && formDatos.controls.email.touched" />
+                  <app-error-campo [control]="formDatos.controls.email" campo="El email" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="nacimiento" class="form-label">Fecha de nacimiento</label>
+                  <input id="nacimiento" type="date" class="form-control" formControlName="fechaNacimiento" [max]="hoy"
+                         [class.is-invalid]="formDatos.controls.fechaNacimiento.invalid && formDatos.controls.fechaNacimiento.touched" />
+                  <app-error-campo [control]="formDatos.controls.fechaNacimiento" campo="La fecha" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <span class="form-label d-block">Color de tu avatar</span>
+                  <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Color del avatar">
+                    @for (c of colores; track c) {
+                      <button type="button" class="swatch" [style.background]="c" [class.activo]="formDatos.controls.color.value === c"
+                              (click)="formDatos.controls.color.setValue(c); formDatos.markAsDirty()" [attr.aria-label]="'Color ' + c"
+                              [attr.aria-checked]="formDatos.controls.color.value === c" role="radio"></button>
+                    }
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label for="bio" class="form-label">Biografía <span class="text-muted fw-normal">(opcional)</span></label>
+                  <textarea id="bio" class="form-control" rows="3" formControlName="bio" maxlength="160" placeholder="Cuéntanos algo sobre ti"
+                            [class.is-invalid]="formDatos.controls.bio.invalid"></textarea>
+                  <div class="d-flex">
+                    <app-error-campo [control]="formDatos.controls.bio" campo="La biografía" />
+                    <small class="text-muted ms-auto mt-1">{{ formDatos.controls.bio.value.length }}/160</small>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 mt-4">
+                <button type="button" class="btn btn-light" (click)="cargarDatos()" [disabled]="formDatos.pristine">Descartar cambios</button>
+                <button type="submit" class="btn btn-ag" [disabled]="formDatos.pristine"><i class="bi bi-check2"></i> Guardar cambios</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+
+      @case ('seguridad') {
+        <div class="row justify-content-center">
+          <div class="col-12 col-lg-7">
+            <form class="card-ag p-4 p-md-5" [formGroup]="formPassword" (ngSubmit)="cambiarPassword()" novalidate>
+              <h2 class="h5 fw-bold mb-1">Cambiar contraseña</h2>
+              <p class="text-muted small mb-4">Por seguridad, primero confirma tu contraseña actual.</p>
+              <div class="mb-3">
+                <label for="actual" class="form-label">Contraseña actual</label>
+                <input id="actual" [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="actual" autocomplete="current-password"
+                       [class.is-invalid]="formPassword.controls.actual.invalid && formPassword.controls.actual.touched" />
+                <app-error-campo [control]="formPassword.controls.actual" campo="La contraseña actual" />
+              </div>
+              <div class="mb-3">
+                <label for="nueva" class="form-label">Nueva contraseña</label>
+                <input id="nueva" [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="nueva" autocomplete="new-password" [maxlength]="20"
+                       [class.is-invalid]="(formPassword.controls.nueva.invalid && formPassword.controls.nueva.touched) || formPassword.hasError('igualALaActual')" />
+                <app-error-campo [control]="formPassword.controls.nueva" campo="La nueva contraseña" />
+                @if (formPassword.hasError('igualALaActual')) {
+                  <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle me-1"></i>La nueva contraseña debe ser distinta a la actual</div>
+                }
+                <app-password-fuerza [password]="nuevaPassword()" />
+              </div>
+              <div class="mb-3">
+                <label for="confirmar" class="form-label">Confirmar nueva contraseña</label>
+                <input id="confirmar" [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="confirmar" autocomplete="new-password" [maxlength]="20"
+                       [class.is-invalid]="formPassword.hasError('noCoinciden') && formPassword.controls.confirmar.touched" />
+                <app-error-campo [control]="formPassword.controls.confirmar" campo="La confirmación" />
+                @if (formPassword.hasError('noCoinciden') && formPassword.controls.confirmar.touched) {
+                  <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle me-1"></i>Las contraseñas no coinciden</div>
+                }
+              </div>
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="ver" [checked]="verPassword" (change)="verPassword = !verPassword" />
+                <label class="form-check-label" for="ver">Mostrar contraseñas</label>
+              </div>
+              <button class="btn btn-ag w-100" type="submit"><i class="bi bi-shield-check"></i> Actualizar contraseña</button>
+            </form>
+          </div>
+        </div>
+      }
+
+      @case ('temas') {
+        @if (misTemas().length) {
+          <div class="row g-3">
+            @for (t of misTemas(); track t.id) {
+              <div class="col-12 col-md-6 col-xl-4">
+                <app-tema-card [tema]="t" />
+                @if (t.estado === 'BANEADO') {
+                  <p class="small text-danger mt-2 mb-0"><i class="bi bi-info-circle"></i> Motivo: {{ t.motivoBaneo }}</p>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <app-estado-vacio icono="bi-journal-plus" titulo="Todavía no publicas temas" mensaje="Tus temas aparecerán aquí.">
+            <a class="btn btn-ag" routerLink="/temas/nuevo">Publicar mi primer tema</a>
+          </app-estado-vacio>
+        }
+      }
+    }
+  </div>
+}
