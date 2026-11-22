@@ -4,7 +4,7 @@ import { BehaviorSubject, map } from 'rxjs';
 import { Rol, Usuario } from '../models/models';
 import { UsuarioService } from './usuario.service';
 
-const CLAVE_SESION = 'agora.sesion';
+const CLAVE_SESION = 'foro.sesion';
 
 /** Inicio de sesión, registro y recuperación de contraseña (simulados en el navegador). */
 @Injectable({ providedIn: 'root' })

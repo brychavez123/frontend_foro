@@ -1,4 +1,4 @@
-# Manual de despliegue en AWS — Ágora (Sistema de Foros en Línea)
+# Manual de despliegue en AWS — Foro (Sistema de Foros en Línea)
 
 Al terminar tendrás una EC2 con el frontend Angular y los 3 microservicios Spring Boot conectados a
 Oracle Autonomous Database. GitHub Actions construye las imágenes, las guarda en **Amazon ECR** y
@@ -51,12 +51,12 @@ En la consola de AWS trabaja siempre en **us-east-1**.
    | `DB_URL` | El alias del `tnsnames.ora`, ej: `anitrnzofbzurs38_high` |
    | `DB_USERNAME` | `ADMIN` (o el usuario de tu esquema) |
    | `DB_PASSWORD` | Su contraseña |
-3. Nómbralo `agora/oracle-db-credentials`, créalo y copia su **ARN completo**.
+3. Nómbralo `foro/oracle-db-credentials`, créalo y copia su **ARN completo**.
 
 ## 3. Infraestructura con CloudFormation
 1. **VPC → Your VPCs**: anota la VPC por defecto. En **Subnets**, anota una subred de esa VPC con *Auto-assign public IPv4* = Yes.
 2. **CloudFormation → Create stack → With new resources → Upload a template file**: sube [`ec2/foro-ec2-stack.yml`](ec2/foro-ec2-stack.yml).
-3. Nombre del stack: `agora-ec2`. Parámetros:
+3. Nombre del stack: `foro-ec2`. Parámetros:
 
    | Parámetro | Valor |
    |---|---|

@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
     <section class="container text-center py-5 my-md-5">
       <div class="codigo">4<span><i class="bi bi-chat-square-dots"></i></span>4</div>
       <h1 class="h3 fw-bold mt-3">Esta conversación no existe</h1>
-      <p class="text-muted mb-4">Puede que el enlace esté roto o que la página se haya movido a otra sala del ágora.</p>
+      <p class="text-muted mb-4">Puede que el enlace esté roto o que la página se haya movido a otra sección del foro.</p>
       <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
         <a routerLink="/" class="btn btn-ag btn-lg"><i class="bi bi-house"></i> Volver al inicio</a>
         <a routerLink="/categorias" class="btn btn-outline-ag btn-lg">Ver categorías</a>

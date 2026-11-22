@@ -7,7 +7,7 @@ import { Coleccion } from '../state/coleccion';
 /** Equivalente en el front a ms-usuarios: CRUD de usuarios sobre un arreglo. */
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
-  private readonly usuarios = new Coleccion<Usuario>('agora.usuarios', USUARIOS_INICIALES);
+  private readonly usuarios = new Coleccion<Usuario>('foro.usuarios', USUARIOS_INICIALES);
   readonly usuarios$ = this.usuarios.cambios$;
 
   get lista(): Usuario[] {

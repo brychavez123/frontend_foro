@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Agora (Sistema de Foros) - EC2 con Docker + Nginx, administrada por Systems Manager, y bucket privado para el Wallet de Oracle.
+Description: Foro (Sistema de Foros en Linea) - EC2 con Docker + Nginx, administrada por Systems Manager, y bucket privado para el Wallet de Oracle.
 
 # Basado en la plantilla del curso (pet-app-ec2-stack.yml), adaptada a 3 microservicios + frontend.
 #
@@ -208,9 +208,9 @@ Resources:
           command -v aws
           systemctl enable --now docker
           systemctl enable --now amazon-ssm-agent
-          mkdir -p /opt/agora && chmod 700 /opt/agora
+          mkdir -p /opt/foro && chmod 700 /opt/foro
           rm -f /etc/nginx/conf.d/default.conf
-          cat > /etc/nginx/conf.d/agora.conf <<'NGINX'
+          cat > /etc/nginx/conf.d/foro.conf <<'NGINX'
           server {
               listen 80 default_server;
               server_name _;
@@ -249,7 +249,7 @@ Resources:
         - Key: Name
           Value: !Sub ${AWS::StackName}
         - Key: Application
-          Value: agora-foro
+          Value: foro
         - Key: ManagedBy
           Value: CloudFormation
 
