@@ -1,0 +1,80 @@
+<nav class="navbar navbar-expand-lg nav-ag sticky-top">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/" aria-label="Ir al inicio">
+      <app-logo [tamano]="34" />
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" (click)="menuAbierto = !menuAbierto"
+            [attr.aria-expanded]="menuAbierto" aria-controls="menuPrincipal" aria-label="Abrir menú">
+      <i class="bi fs-3" [class.bi-list]="!menuAbierto" [class.bi-x-lg]="menuAbierto"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menuPrincipal" [class.show]="menuAbierto">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">
+            <i class="bi bi-house"></i> Inicio
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/categorias" routerLinkActive="activo">
+            <i class="bi bi-grid"></i> Categorías
+          </a>
+        </li>
+        @if (auth.conectado$ | async) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/temas/nuevo" routerLinkActive="activo">
+              <i class="bi bi-plus-circle"></i> Publicar
+            </a>
+          </li>
+        }
+        @if (auth.usuario$ | async; as u) {
+          @if (u.rol === 'MODERADOR' || u.rol === 'ADMIN') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/moderacion" routerLinkActive="activo">
+                <i class="bi bi-shield-check"></i> Moderación
+              </a>
+            </li>
+          }
+          @if (u.rol === 'ADMIN') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/admin" routerLinkActive="activo">
+                <i class="bi bi-sliders"></i> Administración
+              </a>
+            </li>
+          }
+        }
+      </ul>
+
+      <form class="buscador d-flex my-2 my-lg-0 me-lg-3" role="search" (ngSubmit)="buscar()">
+        <i class="bi bi-search"></i>
+        <input class="form-control" type="search" name="q" placeholder="Buscar temas…" aria-label="Buscar temas"
+               [(ngModel)]="busqueda" maxlength="80" />
+      </form>
+
+      @if (auth.usuario$ | async; as u) {
+        <div class="dropdown-ag">
+          <button class="btn btn-usuario d-flex align-items-center gap-2" type="button">
+            <app-avatar [nombre]="u.nombre" [color]="u.color" [tamano]="34" />
+            <span class="text-start lh-sm">
+              <span class="d-block fw-semibold small">{{ u.nombre.split(' ')[0] }}</span>
+              <span class="rol-chip" [attr.data-rol]="u.rol">{{ etiquetaRol(u.rol) }}</span>
+            </span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+          <div class="menu-usuario">
+            <a routerLink="/perfil"><i class="bi bi-person-circle"></i> Mi perfil</a>
+            <a routerLink="/perfil" [queryParams]="{ seccion: 'temas' }"><i class="bi bi-journal-text"></i> Mis temas</a>
+            <hr class="my-1" />
+            <button type="button" (click)="cerrarSesion()"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+          </div>
+        </div>
+      } @else {
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-ag" routerLink="/login">Ingresar</a>
+          <a class="btn btn-ag" routerLink="/registro">Crear cuenta</a>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
