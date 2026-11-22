@@ -10,7 +10,7 @@ function hace(dias: number, horas = 0): string {
 
 export const USUARIOS_INICIALES: Usuario[] = [
   {
-    id: 1, nombre: 'Administrador Foro', email: 'admin@foro.cl', password: 'Admin123!', rol: 'ADMIN',
+    id: 1, nombre: 'Administrador Bralomeo', email: 'admin@foro.cl', password: 'Admin123!', rol: 'ADMIN',
     fechaRegistro: hace(120), fechaNacimiento: '1995-03-14', color: '#5B4BDB',
     bio: 'Cuido que el foro sea un buen lugar para conversar.',
   },

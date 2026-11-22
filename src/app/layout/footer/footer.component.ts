@@ -45,7 +45,7 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
         </div>
         <hr class="my-4" />
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 small texto-suave">
-          <span>© {{ anio }} Foro · Desarrollo Full Stack III (DSY2205)</span>
+          <span>© {{ anio }} Bralomeo Foro · Desarrollo Full Stack III (DSY2205)</span>
           <button type="button" class="btn btn-sm btn-link p-0 texto-suave text-decoration-none" (click)="restablecer()">
             <i class="bi bi-arrow-counterclockwise"></i> Restablecer datos de demostración
           </button>

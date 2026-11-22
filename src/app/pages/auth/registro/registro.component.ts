@@ -54,7 +54,7 @@ export class RegistroComponent {
     }
     const { nombre, email, password, fechaNacimiento } = this.form.getRawValue();
     const usuario = this.auth.registrar({ nombre, email, password, fechaNacimiento });
-    this.notificaciones.exito(`Tu cuenta fue creada, ${usuario.nombre.split(' ')[0]}. ¡Bienvenido/a al Foro! 🎉`, 'Registro exitoso');
+    this.notificaciones.exito(`Tu cuenta fue creada, ${usuario.nombre.split(' ')[0]}. ¡Bienvenido/a a Bralomeo Foro! 🎉`, 'Registro exitoso');
     this.router.navigate(['/']);
   }
 }
