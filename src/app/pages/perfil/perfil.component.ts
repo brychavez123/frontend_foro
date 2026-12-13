@@ -5,6 +5,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { RouterLink } from '@angular/router';
 import { of, switchMap } from 'rxjs';
 
+import { mensajeError } from '../../core/http/errores';
 import { ROLES } from '../../core/models/models';
 import { AuthService } from '../../core/services/auth.service';
 import { ForoFacade } from '../../core/services/foro.facade';
@@ -44,11 +45,12 @@ export class PerfilComponent implements OnInit {
   readonly colores = ['#5B4BDB', '#FF7A59', '#22C3A6', '#E84A8A', '#F5A524', '#3A8DFF', '#1E1B3A'];
   readonly hoy = new Date().toISOString().slice(0, 10);
   verPassword = false;
+  enviando = false;
 
   formDatos = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60), Validadores.noVacio(), Validadores.soloLetras()]],
-    email: ['', [Validators.required, Validadores.email(), Validators.maxLength(150),
-      Validadores.unico((v) => this.usuarios.emailDisponible(v, this.auth.usuario?.id), 'emailEnUso')]],
+    email: ['', [Validators.required, Validadores.email(), Validators.maxLength(150)],
+      [Validadores.disponibleAsync((v) => this.usuarios.emailDisponible(v), 'emailEnUso', () => this.auth.usuario?.email)]],
     fechaNacimiento: ['', [Validators.required, Validadores.edadMinima(13)]],
     bio: ['', [Validators.maxLength(160)]],
     color: [''],
@@ -57,7 +59,7 @@ export class PerfilComponent implements OnInit {
   formPassword = this.fb.nonNullable.group(
     {
       actual: ['', [Validators.required, (c: AbstractControl): ValidationErrors | null =>
-        c.value && c.value !== this.auth.usuario?.password ? { passwordIncorrecta: true } : null]],
+        c.value && !this.auth.passwordCorrecta(c.value) ? { passwordIncorrecta: true } : null]],
       nueva: ['', [Validators.required, Validadores.passwordSegura()]],
       confirmar: ['', [Validators.required]],
     },
@@ -77,19 +79,31 @@ export class PerfilComponent implements OnInit {
   }
 
   guardarDatos(): void {
-    if (this.formDatos.invalid) {
+    if (this.formDatos.invalid || this.formDatos.pending) {
       this.formDatos.markAllAsTouched();
       return;
     }
     const datos = this.formDatos.getRawValue();
-    this.usuarios.actualizar(this.auth.usuario!.id, {
-      ...datos,
-      nombre: datos.nombre.trim(),
-      email: datos.email.trim().toLowerCase(),
-      bio: datos.bio.trim(),
-    });
-    this.formDatos.markAsPristine();
-    this.notificaciones.exito('Tu perfil se actualizó correctamente.', 'Cambios guardados');
+    this.enviando = true;
+    this.usuarios
+      .actualizar(this.auth.usuario!.id, {
+        nombre: datos.nombre,
+        email: datos.email,
+        fechaNacimiento: datos.fechaNacimiento,
+        bio: datos.bio.trim(),
+        color: datos.color || undefined,
+      })
+      .subscribe({
+        next: () => {
+          this.enviando = false;
+          this.formDatos.markAsPristine();
+          this.notificaciones.exito('Tu perfil se actualizó correctamente.', 'Cambios guardados');
+        },
+        error: (e) => {
+          this.enviando = false;
+          this.notificaciones.error(mensajeError(e), 'No se pudo guardar');
+        },
+      });
   }
 
   cambiarPassword(): void {
@@ -97,8 +111,18 @@ export class PerfilComponent implements OnInit {
       this.formPassword.markAllAsTouched();
       return;
     }
-    this.usuarios.actualizar(this.auth.usuario!.id, { password: this.formPassword.controls.nueva.value });
-    this.formPassword.reset();
-    this.notificaciones.exito('Usa tu nueva contraseña la próxima vez que ingreses.', 'Contraseña actualizada');
+    const u = this.auth.usuario!;
+    this.enviando = true;
+    this.usuarios.actualizar(u.id, { nombre: u.nombre, email: u.email, password: this.formPassword.controls.nueva.value }).subscribe({
+      next: () => {
+        this.enviando = false;
+        this.formPassword.reset();
+        this.notificaciones.exito('Usa tu nueva contraseña la próxima vez que ingreses.', 'Contraseña actualizada');
+      },
+      error: (e) => {
+        this.enviando = false;
+        this.notificaciones.error(mensajeError(e), 'No se pudo cambiar la contraseña');
+      },
+    });
   }
 }

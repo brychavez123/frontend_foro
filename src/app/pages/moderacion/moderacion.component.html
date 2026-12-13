@@ -61,7 +61,7 @@
                     <small class="d-block text-muted">#{{ t.id }} · {{ t.fechaCreacion | tiempoRelativo }}</small>
                     @if (t.motivoBaneo) { <small class="d-block text-danger"><i class="bi bi-info-circle"></i> {{ t.motivoBaneo }}</small> }
                   </td>
-                  <td class="d-none d-md-table-cell"><span class="d-flex align-items-center gap-2"><app-avatar [nombre]="t.autor?.nombre ?? '?'" [color]="t.autor?.color ?? '#999'" [tamano]="28" /> {{ t.autor?.nombre }}</span></td>
+                  <td class="d-none d-md-table-cell"><span class="d-flex align-items-center gap-2"><app-avatar [nombre]="t.autor.nombre" [color]="t.autor.color" [tamano]="28" /> {{ t.autor.nombre }}</span></td>
                   <td class="d-none d-lg-table-cell">{{ t.categoria?.nombre }}</td>
                   <td><span class="estado" [class.baneado]="t.estado === 'BANEADO'">{{ t.estado === 'ACTIVO' ? 'Activo' : 'Baneado' }}</span></td>
                   <td class="text-end">
@@ -94,7 +94,7 @@
                     <small class="d-block text-muted">#{{ c.id }} · {{ c.fecha | tiempoRelativo }}</small>
                     @if (c.motivoBaneo) { <small class="d-block text-danger"><i class="bi bi-info-circle"></i> {{ c.motivoBaneo }}</small> }
                   </td>
-                  <td class="d-none d-md-table-cell"><span class="d-flex align-items-center gap-2"><app-avatar [nombre]="c.autor?.nombre ?? '?'" [color]="c.autor?.color ?? '#999'" [tamano]="28" /> {{ c.autor?.nombre }}</span></td>
+                  <td class="d-none d-md-table-cell"><span class="d-flex align-items-center gap-2"><app-avatar [nombre]="c.autor.nombre" [color]="c.autor.color" [tamano]="28" /> {{ c.autor.nombre }}</span></td>
                   <td class="d-none d-lg-table-cell"><a [routerLink]="['/temas', c.temaId]" class="link-tabla">{{ c.tema?.titulo }}</a></td>
                   <td><span class="estado" [class.baneado]="c.estado === 'BANEADO'">{{ c.estado === 'ACTIVO' ? 'Activo' : 'Baneado' }}</span></td>
                   <td class="text-end">

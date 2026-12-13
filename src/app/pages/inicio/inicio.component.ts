@@ -22,7 +22,7 @@ export class InicioComponent {
 
   readonly recientes$ = this.facade.temasActivos$.pipe(map((t) => t.slice(0, 6)));
   readonly populares$ = this.facade.temasActivos$.pipe(map((t) => this.facade.ordenar(t, 'populares').slice(0, 5)));
-  readonly destacados$ = this.facade.usuarios$.pipe(map((u) => u.slice(0, 5)));
+  readonly destacados$ = this.facade.autoresDestacados$;
 
   buscar(): void {
     const q = this.busqueda.trim();

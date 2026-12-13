@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { ForoFacade } from './core/services/foro.facade';
 import { FooterComponent } from './layout/footer/footer.component';
 import { NavbarComponent } from './layout/navbar/navbar.component';
 import { ToastsComponent } from './shared/components/toasts/toasts.component';
@@ -19,4 +20,11 @@ import { ToastsComponent } from './shared/components/toasts/toasts.component';
   `,
   styles: `.contenido { min-height: calc(100vh - 360px); }`,
 })
-export class AppComponent {}
+export class AppComponent implements OnInit {
+  private readonly facade = inject(ForoFacade);
+
+  /** Al iniciar se cargan categorías, temas y estadísticas desde ms-foro. */
+  ngOnInit(): void {
+    this.facade.inicializar();
+  }
+}

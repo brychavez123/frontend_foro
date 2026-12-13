@@ -1,4 +1,5 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, AsyncValidatorFn, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { Observable, catchError, map, of, switchMap, timer } from 'rxjs';
 
 /** Validadores personalizados reutilizables en todos los formularios. */
 export class Validadores {
@@ -79,6 +80,27 @@ export class Validadores {
   static unico(disponible: (valor: string) => boolean, clave = 'yaExiste'): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null =>
       control.value && !disponible(control.value) ? { [clave]: true } : null;
+  }
+
+  /**
+   * Validador asíncrono contra la API (por ejemplo, "el email no está registrado" en ms-usuarios).
+   * Espera unos milisegundos para no llamar al servidor en cada tecla y no bloquea el formulario si la API falla.
+   */
+  static disponibleAsync(
+    consulta: (valor: string) => Observable<boolean>,
+    clave = 'yaExiste',
+    omitir: () => string | null | undefined = () => null,
+    esperaMs = 400,
+  ): AsyncValidatorFn {
+    return (control: AbstractControl): Observable<ValidationErrors | null> => {
+      const valor = String(control.value ?? '').trim();
+      if (!valor || valor.toLowerCase() === (omitir() ?? '').toLowerCase()) return of(null);
+      return timer(esperaMs).pipe(
+        switchMap(() => consulta(valor)),
+        map((disponible) => (disponible ? null : { [clave]: true })),
+        catchError(() => of(null)),
+      );
+    };
   }
 
   /** Solo dígitos con largo exacto (código de verificación). */

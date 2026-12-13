@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { ForoFacade } from '../../core/services/foro.facade';
 import { NotificacionService } from '../../core/services/notificacion.service';
@@ -46,8 +46,8 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
         <hr class="my-4" />
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 small texto-suave">
           <span>© {{ anio }} Bralomeo Foro · Desarrollo Full Stack III (DSY2205)</span>
-          <button type="button" class="btn btn-sm btn-link p-0 texto-suave text-decoration-none" (click)="restablecer()">
-            <i class="bi bi-arrow-counterclockwise"></i> Restablecer datos de demostración
+          <button type="button" class="btn btn-sm btn-link p-0 texto-suave text-decoration-none" (click)="actualizar()">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar datos del servidor
           </button>
         </div>
       </div>
@@ -66,12 +66,11 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
 export class FooterComponent {
   private readonly facade = inject(ForoFacade);
   private readonly notificaciones = inject(NotificacionService);
-  private readonly router = inject(Router);
   readonly anio = new Date().getFullYear();
 
-  restablecer(): void {
-    this.facade.restablecerDemo();
-    this.notificaciones.info('Se cargaron nuevamente los usuarios, temas y comentarios de ejemplo.', 'Datos restablecidos');
-    this.router.navigate(['/']);
+  /** Vuelve a pedir categorías, temas y estadísticas a ms-foro. */
+  actualizar(): void {
+    this.facade.refrescar();
+    this.notificaciones.info('Se volvieron a cargar los datos desde los microservicios.', 'Datos actualizados');
   }
 }

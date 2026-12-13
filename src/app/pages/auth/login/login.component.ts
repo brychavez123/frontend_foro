@@ -2,6 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
+import { mensajeError } from '../../../core/http/errores';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificacionService } from '../../../core/services/notificacion.service';
 import { Validadores } from '../../../core/validators/validadores';
@@ -25,6 +26,7 @@ export class LoginComponent {
   verPassword = false;
   errorLogin = '';
   intentos = 0;
+  enviando = false;
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validadores.email(), Validators.maxLength(150)]],
@@ -50,14 +52,20 @@ export class LoginComponent {
       return;
     }
     const { email, password } = this.form.getRawValue();
-    const usuario = this.auth.login(email, password);
-    if (!usuario) {
-      this.intentos++;
-      this.errorLogin = 'El email o la contraseña no son correctos.';
-      this.form.controls.password.reset();
-      return;
-    }
-    this.notificaciones.exito(`Bienvenido/a de vuelta, ${usuario.nombre.split(' ')[0]} 👋`, 'Sesión iniciada');
-    this.router.navigateByUrl(this.volver() || '/');
+    this.enviando = true;
+    this.errorLogin = '';
+    this.auth.login(email, password).subscribe({
+      next: (usuario) => {
+        this.enviando = false;
+        this.notificaciones.exito(`Bienvenido/a de vuelta, ${usuario.nombre.split(' ')[0]} 👋`, 'Sesión iniciada');
+        this.router.navigateByUrl(this.volver() || '/');
+      },
+      error: (e) => {
+        this.enviando = false;
+        this.intentos++;
+        this.errorLogin = mensajeError(e, 'El email o la contraseña no son correctos.');
+        this.form.controls.password.reset();
+      },
+    });
   }
 }

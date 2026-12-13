@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { EstadoPublicacion, TipoContenido } from '../../core/models/models';
+import { mensajeError } from '../../core/http/errores';
+import { EstadoPublicacion, ResumenModeracion, TipoContenido } from '../../core/models/models';
 import { AuthService } from '../../core/services/auth.service';
 import { ForoFacade } from '../../core/services/foro.facade';
 import { NotificacionService } from '../../core/services/notificacion.service';
@@ -23,7 +24,7 @@ type Pestana = 'temas' | 'comentarios' | 'historial';
   templateUrl: './moderacion.component.html',
   styleUrl: './moderacion.component.css',
 })
-export class ModeracionComponent {
+export class ModeracionComponent implements OnInit {
   private readonly facade = inject(ForoFacade);
   private readonly notificaciones = inject(NotificacionService);
   readonly auth = inject(AuthService);
@@ -33,30 +34,29 @@ export class ModeracionComponent {
   filtroTexto = signal('');
   filtroTipo = signal<TipoContenido | 'TODOS'>('TODOS');
 
-  private temas = toSignal(this.facade.temas$, { initialValue: [] });
-  private comentarios = toSignal(this.facade.comentarios$, { initialValue: [] });
+  private temas = toSignal(this.facade.temasModeracion$, { initialValue: [] });
+  private comentarios = toSignal(this.facade.comentariosModeracion$, { initialValue: [] });
   private historial = toSignal(this.facade.historial$, { initialValue: [] });
+  private resumenServidor = toSignal(this.facade.resumenModeracion$, { initialValue: null });
 
   aBanear = signal<{ tipo: TipoContenido; id: number; texto: string } | null>(null);
   aEliminarRegistro = signal<number | null>(null);
 
-  resumen = computed(() => {
-    const semana = Date.now() - 7 * 86400000;
-    return {
-      temasActivos: this.temas().filter((t) => t.estado === 'ACTIVO').length,
-      temasBaneados: this.temas().filter((t) => t.estado === 'BANEADO').length,
-      comentariosActivos: this.comentarios().filter((c) => c.estado === 'ACTIVO').length,
-      comentariosBaneados: this.comentarios().filter((c) => c.estado === 'BANEADO').length,
-      acciones7dias: this.historial().filter((a) => new Date(a.fecha).getTime() >= semana).length,
-    };
-  });
+  /** Indicadores calculados por ms-moderacion (GET /api/moderacion/resumen). */
+  resumen = computed<ResumenModeracion>(
+    () =>
+      this.resumenServidor() ?? {
+        temasActivos: 0, temasBaneados: 0, comentariosActivos: 0, comentariosBaneados: 0,
+        totalBaneos: 0, totalDesbaneos: 0, acciones7dias: 0,
+      },
+  );
 
   temasFiltrados = computed(() =>
-    this.temas().filter((t) => this.pasaFiltro(t.estado, `${t.titulo} ${t.contenido} ${t.autor?.nombre ?? ''}`)),
+    this.temas().filter((t) => this.pasaFiltro(t.estado, `${t.titulo} ${t.contenido} ${t.autor.nombre ?? ''}`)),
   );
 
   comentariosFiltrados = computed(() =>
-    this.comentarios().filter((c) => this.pasaFiltro(c.estado, `${c.contenido} ${c.autor?.nombre ?? ''} ${c.tema?.titulo ?? ''}`)),
+    this.comentarios().filter((c) => this.pasaFiltro(c.estado, `${c.contenido} ${c.autor.nombre ?? ''} ${c.tema?.titulo ?? ''}`)),
   );
 
   historialFiltrado = computed(() => {
@@ -68,6 +68,10 @@ export class ModeracionComponent {
     );
   });
 
+  ngOnInit(): void {
+    this.facade.cargarModeracion();
+  }
+
   cambiarPestana(p: Pestana): void {
     this.pestana.set(p);
     this.filtroTexto.set('');
@@ -76,22 +80,27 @@ export class ModeracionComponent {
   banear(motivo: string): void {
     const objetivo = this.aBanear();
     if (!objetivo) return;
-    const error = this.facade.moderar(objetivo.tipo, objetivo.id, 'BANEAR', motivo);
-    if (error) this.notificaciones.error(error);
-    else this.notificaciones.aviso(`${objetivo.tipo === 'TEMA' ? 'Tema' : 'Comentario'} #${objetivo.id} baneado.`, 'Acción registrada');
     this.aBanear.set(null);
+    this.facade.moderar(objetivo.tipo, objetivo.id, 'BANEAR', motivo).subscribe({
+      next: () => this.notificaciones.aviso(`${objetivo.tipo === 'TEMA' ? 'Tema' : 'Comentario'} #${objetivo.id} baneado.`, 'Acción registrada'),
+      error: (e) => this.notificaciones.error(mensajeError(e)),
+    });
   }
 
   desbanear(tipo: TipoContenido, id: number): void {
-    const error = this.facade.moderar(tipo, id, 'DESBANEAR');
-    if (error) this.notificaciones.error(error);
-    else this.notificaciones.exito(`${tipo === 'TEMA' ? 'Tema' : 'Comentario'} #${id} restaurado.`, 'Acción registrada');
+    this.facade.moderar(tipo, id, 'DESBANEAR').subscribe({
+      next: () => this.notificaciones.exito(`${tipo === 'TEMA' ? 'Tema' : 'Comentario'} #${id} restaurado.`, 'Acción registrada'),
+      error: (e) => this.notificaciones.error(mensajeError(e)),
+    });
   }
 
   eliminarRegistro(): void {
-    this.facade.eliminarRegistroModeracion(this.aEliminarRegistro()!);
-    this.notificaciones.exito('El registro se eliminó del historial.');
+    const id = this.aEliminarRegistro()!;
     this.aEliminarRegistro.set(null);
+    this.facade.eliminarRegistroModeracion(id).subscribe({
+      next: () => this.notificaciones.exito('El registro se eliminó del historial.'),
+      error: (e) => this.notificaciones.error(mensajeError(e)),
+    });
   }
 
   private pasaFiltro(estado: EstadoPublicacion, texto: string): boolean {

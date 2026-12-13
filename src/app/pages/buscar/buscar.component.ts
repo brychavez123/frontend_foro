@@ -1,7 +1,8 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, of, switchMap } from 'rxjs';
 
 import { ForoFacade, OrdenTemas } from '../../core/services/foro.facade';
 import { EstadoVacioComponent } from '../../shared/components/estado-vacio/estado-vacio.component';
@@ -63,7 +64,7 @@ import { TemaCardComponent } from '../../shared/components/tema-card/tema-card.c
   `,
   styles: `.icono-input { position: absolute; left: 1.4rem; top: 50%; transform: translateY(-50%); color: var(--ag-muted); z-index: 2; }`,
 })
-export class BuscarComponent {
+export class BuscarComponent implements OnInit {
   private readonly facade = inject(ForoFacade);
   private readonly router = inject(Router);
 
@@ -74,11 +75,19 @@ export class BuscarComponent {
   orden = signal<OrdenTemas>('recientes');
 
   categorias = toSignal(this.facade.categorias$, { initialValue: [] });
-  private temas = toSignal(this.facade.temasActivos$, { initialValue: [] });
+  /** Cada vez que cambia ?q= se busca en ms-foro (GET /api/temas/buscar?q=). */
+  private encontrados = toSignal(
+    toObservable(computed(() => this.q() ?? '')).pipe(
+      switchMap((q) => this.facade.buscarEnServidor$(q).pipe(catchError(() => of([])))),
+    ),
+    { initialValue: [] },
+  );
 
+  /** Filtro por categoría y orden se aplican en el navegador sobre el resultado. */
   resultado = computed(() => {
-    const porCategoria = this.categoria() ? this.temas().filter((t) => t.categoriaId === this.categoria()) : this.temas();
-    return this.facade.buscar(porCategoria, this.q() ?? '', this.orden());
+    const lista = this.encontrados();
+    const porCategoria = this.categoria() ? lista.filter((t) => t.categoriaId === this.categoria()) : lista;
+    return this.facade.ordenar(porCategoria, this.orden());
   });
 
   ngOnInit(): void {
