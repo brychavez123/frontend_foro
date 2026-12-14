@@ -34,8 +34,8 @@ export class PerfilComponent implements OnInit {
   private readonly notificaciones = inject(NotificacionService);
 
   /** ?seccion=temas */
-  seccionInicial = input<string>('', { alias: 'seccion' });
-  seccion = signal<Seccion>('datos');
+  seccion = input<string>('');
+  seccionActiva = signal<Seccion>('datos');
 
   usuario = toSignal(this.auth.usuario$, { initialValue: null });
   misTemas = toSignal(this.auth.usuario$.pipe(switchMap((u) => (u ? this.facade.temasDeUsuario$(u.id) : of([])))), { initialValue: [] });
@@ -69,7 +69,7 @@ export class PerfilComponent implements OnInit {
   nuevaPassword = toSignal(this.formPassword.controls.nueva.valueChanges, { initialValue: '' });
 
   ngOnInit(): void {
-    if (['datos', 'seguridad', 'temas'].includes(this.seccionInicial())) this.seccion.set(this.seccionInicial() as Seccion);
+    if (['datos', 'seguridad', 'temas'].includes(this.seccion())) this.seccionActiva.set(this.seccion() as Seccion);
     this.cargarDatos();
   }
 

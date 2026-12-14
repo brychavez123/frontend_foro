@@ -19,12 +19,12 @@
 
   <div class="container">
     <ul class="nav nav-pills tabs-perfil gap-2 mb-4 flex-nowrap overflow-auto" role="tablist">
-      <li class="nav-item"><button class="nav-link" [class.active]="seccion() === 'datos'" (click)="seccion.set('datos')"><i class="bi bi-person"></i> Mis datos</button></li>
-      <li class="nav-item"><button class="nav-link" [class.active]="seccion() === 'seguridad'" (click)="seccion.set('seguridad')"><i class="bi bi-shield-lock"></i> Seguridad</button></li>
-      <li class="nav-item"><button class="nav-link" [class.active]="seccion() === 'temas'" (click)="seccion.set('temas')"><i class="bi bi-journal-text"></i> Mis temas</button></li>
+      <li class="nav-item"><button class="nav-link" [class.active]="seccionActiva() === 'datos'" (click)="seccionActiva.set('datos')"><i class="bi bi-person"></i> Mis datos</button></li>
+      <li class="nav-item"><button class="nav-link" [class.active]="seccionActiva() === 'seguridad'" (click)="seccionActiva.set('seguridad')"><i class="bi bi-shield-lock"></i> Seguridad</button></li>
+      <li class="nav-item"><button class="nav-link" [class.active]="seccionActiva() === 'temas'" (click)="seccionActiva.set('temas')"><i class="bi bi-journal-text"></i> Mis temas</button></li>
     </ul>
 
-    @switch (seccion()) {
+    @switch (seccionActiva()) {
       @case ('datos') {
         <div class="row justify-content-center">
           <div class="col-12 col-lg-9">

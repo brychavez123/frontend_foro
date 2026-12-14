@@ -47,17 +47,17 @@ describe('PerfilComponent', () => {
   });
 
   it('abre la sección indicada en la URL', () => {
-    expect(crear('seguridad').componentInstance.seccion()).toBe('seguridad');
+    expect(crear('seguridad').componentInstance.seccionActiva()).toBe('seguridad');
     TestBed.resetTestingModule();
-    expect(crear('otra').componentInstance.seccion()).toBe('datos');
+    expect(crear('otra').componentInstance.seccionActiva()).toBe('datos');
   });
 
   it('muestra las secciones de seguridad y temas', () => {
     const fixture = crear();
-    fixture.componentInstance.seccion.set('seguridad');
+    fixture.componentInstance.seccionActiva.set('seguridad');
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('contraseña');
-    fixture.componentInstance.seccion.set('temas');
+    fixture.componentInstance.seccionActiva.set('temas');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('app-tema-card').length).toBe(2);
   });

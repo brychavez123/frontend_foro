@@ -69,7 +69,7 @@ export class Validadores {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) return null;
       const nacimiento = new Date(control.value + 'T00:00:00');
-      if (isNaN(nacimiento.getTime()) || nacimiento > new Date()) return { fechaInvalida: true };
+      if (Number.isNaN(nacimiento.getTime()) || nacimiento > new Date()) return { fechaInvalida: true };
       const limite = new Date();
       limite.setFullYear(limite.getFullYear() - anios);
       return nacimiento > limite ? { edadMinima: { requerida: anios } } : null;
