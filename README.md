@@ -112,17 +112,18 @@ npm run test:cov     # una ejecución en Chrome Headless + cobertura
 
 Cobertura actual: **statements 99,8 % · branches 97,2 % · functions 99,5 % · lines 100 %**.
 
-## SonarQube (local, sin Docker)
-1. Descarga SonarQube Community Build (ZIP) desde sonarsource.com, descomprímelo (por ejemplo, en `C:\sonarqube`) y ejecuta
-   `bin\windows-x86-64\StartSonar.bat`. Requiere Java 17 o superior.
-2. Abre `http://localhost:9000` (usuario y contraseña inicial: `admin` / `admin`, luego te pide cambiarla).
-3. **Create project → Manually**: Project key `bralomeo-foro-frontend` → **Locally** → genera un token.
-4. En `frontend_foro/`:
+## SonarQube Cloud
+No hay que instalar nada: el scanner viene en las dependencias (`sonarqube-scanner`).
+1. Entra a [sonarcloud.io](https://sonarcloud.io) con la cuenta de GitHub e importa la organización `brychavez123`.
+2. **Analyze new project** → elige `frontend_foro`.
+3. En el proyecto: **Administration → Analysis Method** → desactiva **Automatic Analysis** (así toma la cobertura de Karma).
+4. **My Account → Security** → genera un token.
+5. En `frontend_foro/`:
    ```bash
    npm run test:cov
    npm run sonar -- -Dsonar.token=TU_TOKEN
    ```
-5. En el dashboard del proyecto revisa **Coverage ≥ 80 %**.
+6. En el dashboard del proyecto (rama `main` → *Overall Code*) revisa **Coverage ≥ 80 %**.
 
 La configuración está en [`sonar-project.properties`](sonar-project.properties) (no guarda el token).
 
