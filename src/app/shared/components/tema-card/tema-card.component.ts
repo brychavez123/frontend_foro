@@ -27,8 +27,8 @@ import { AvatarComponent } from '../avatar/avatar.component';
         <p class="text-muted small mb-3 resumen">{{ t.contenido }}</p>
       }
       <div class="d-flex align-items-center gap-2 mt-auto small text-muted">
-        <app-avatar [nombre]="t.autor?.nombre ?? '?'" [color]="t.autor?.color ?? '#999'" [tamano]="26" />
-        <span class="text-truncate">{{ t.autor?.nombre ?? 'Usuario eliminado' }}</span>
+        <app-avatar [nombre]="t.autor.nombre" [color]="t.autor.color" [tamano]="26" />
+        <span class="text-truncate">{{ t.autor.nombre }}</span>
         <span class="ms-auto d-flex gap-3 flex-shrink-0">
           <span title="Me gusta"><i class="bi bi-heart"></i> {{ t.likes.length }}</span>
           <span title="Comentarios"><i class="bi bi-chat"></i> {{ t.totalComentarios }}</span>

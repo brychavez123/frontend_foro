@@ -1,4 +1,4 @@
-/** Modelos del dominio del foro (espejo de las entidades de los microservicios). */
+/** Modelos del dominio del foro que usa el FrontEnd (se arman a partir de las respuestas de los microservicios). */
 
 export type Rol = 'USUARIO' | 'MODERADOR' | 'ADMIN';
 export type EstadoPublicacion = 'ACTIVO' | 'BANEADO';
@@ -9,13 +9,21 @@ export interface Usuario {
   id: number;
   nombre: string;
   email: string;
-  /** Solo para la demo: los datos viven en arreglos del navegador. */
-  password: string;
   rol: Rol;
   fechaRegistro: string;
   fechaNacimiento: string;
   bio: string;
   color: string;
+}
+
+/** Datos públicos de quien publica un tema o comentario. */
+export interface Autor {
+  id: number;
+  nombre: string;
+  color: string;
+  rol?: Rol;
+  bio?: string;
+  fechaRegistro?: string;
 }
 
 export interface Categoria {
@@ -35,9 +43,13 @@ export interface Tema {
   motivoBaneo?: string;
   usuarioId: number;
   categoriaId: number;
+  /** Nombre de la categoría tal como lo envía el backend. */
+  categoriaNombre: string;
   vistas: number;
   /** Ids de los usuarios que marcaron "me gusta". */
   likes: number[];
+  totalComentarios: number;
+  autor: Autor;
 }
 
 export interface Comentario {
@@ -48,6 +60,9 @@ export interface Comentario {
   motivoBaneo?: string;
   temaId: number;
   usuarioId: number;
+  autor: Autor;
+  /** Título del tema (solo en el panel de moderación). */
+  temaTitulo?: string;
 }
 
 export interface AccionModeracion {
@@ -56,24 +71,38 @@ export interface AccionModeracion {
   contenidoId: number;
   accion: TipoAccion;
   motivo?: string;
-  moderadorId: number;
+  moderadorId: number | null;
+  moderadorNombre: string;
   fecha: string;
 }
 
-/** Tema listo para mostrar (con autor, categoría y cantidad de comentarios). */
+export interface ResumenModeracion {
+  temasActivos: number;
+  temasBaneados: number;
+  comentariosActivos: number;
+  comentariosBaneados: number;
+  totalBaneos: number;
+  totalDesbaneos: number;
+  acciones7dias: number;
+}
+
+export interface Estadisticas {
+  temas: number;
+  comentarios: number;
+  usuarios: number;
+}
+
+/** Tema listo para mostrar (con su categoría completa: icono y color). */
 export interface TemaVista extends Tema {
-  autor?: Usuario;
   categoria?: Categoria;
-  totalComentarios: number;
 }
 
 export interface ComentarioVista extends Comentario {
-  autor?: Usuario;
-  tema?: Tema;
+  tema?: { id: number; titulo: string };
 }
 
 export interface AccionVista extends AccionModeracion {
-  moderador?: Usuario;
+  moderador?: { nombre: string };
   descripcionContenido: string;
 }
 
@@ -82,3 +111,11 @@ export const ROLES: { valor: Rol; etiqueta: string; icono: string }[] = [
   { valor: 'MODERADOR', etiqueta: 'Moderador', icono: 'bi-shield-check' },
   { valor: 'ADMIN', etiqueta: 'Administrador', icono: 'bi-stars' },
 ];
+
+/** Paleta usada cuando el backend no envía un color. */
+export const COLORES = ['#5B4BDB', '#FF7A59', '#22C3A6', '#E84A8A', '#F5A524', '#3A8DFF'];
+
+/** Color estable a partir de un id (mismo usuario = mismo color). */
+export function colorPorId(id: number | null | undefined): string {
+  return COLORES[Math.abs(id ?? 0) % COLORES.length];
+}

@@ -63,7 +63,7 @@
 
           <div class="d-flex flex-column-reverse flex-sm-row gap-2 justify-content-end">
             <a class="btn btn-light btn-lg" [routerLink]="editando ? ['/temas', id()] : ['/']">Cancelar</a>
-            <button class="btn btn-ag btn-lg" type="submit">
+            <button class="btn btn-ag btn-lg" type="submit" [disabled]="enviando">
               <i class="bi" [class.bi-send]="!editando" [class.bi-check2]="editando"></i> {{ editando ? 'Guardar cambios' : 'Publicar tema' }}
             </button>
           </div>

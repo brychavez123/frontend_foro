@@ -1,13 +1,32 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map, tap, throwError } from 'rxjs';
 
-import { USUARIOS_INICIALES } from '../data/datos-iniciales';
+import { environment } from '../../../environments/environment';
+import { DisponibilidadDto, UsuarioDto } from '../http/api.models';
+import { aUsuario } from '../http/mapeadores';
 import { Rol, Usuario } from '../models/models';
 import { Coleccion } from '../state/coleccion';
+import { AuthService } from './auth.service';
 
-/** Equivalente en el front a ms-usuarios: CRUD de usuarios sobre un arreglo. */
+export interface CambiosUsuario {
+  nombre: string;
+  email: string;
+  password?: string;
+  rol?: Rol;
+  fechaNacimiento?: string;
+  bio?: string;
+  color?: string;
+}
+
+/** Consume ms-usuarios: CRUD de usuarios (la lista completa solo la puede ver un ADMIN). */
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
-  private readonly usuarios = new Coleccion<Usuario>('foro.usuarios', USUARIOS_INICIALES);
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly api = `${environment.api.usuarios}/usuarios`;
+
+  private readonly usuarios = new Coleccion<Usuario>();
   readonly usuarios$ = this.usuarios.cambios$;
 
   get lista(): Usuario[] {
@@ -18,38 +37,44 @@ export class UsuarioService {
     return this.usuarios.buscar(id);
   }
 
-  buscarPorEmail(email: string): Usuario | undefined {
-    const normalizado = email.trim().toLowerCase();
-    return this.lista.find((u) => u.email.toLowerCase() === normalizado);
+  /** ADMIN: GET /api/usuarios */
+  cargar(): Observable<Usuario[]> {
+    return this.http.get<UsuarioDto[]>(this.api).pipe(
+      map((lista) => lista.map(aUsuario)),
+      tap((lista) => this.usuarios.reemplazar(lista)),
+    );
   }
 
-  emailDisponible(email: string, exceptoId?: number): boolean {
-    const usuario = this.buscarPorEmail(email);
-    return !usuario || usuario.id === exceptoId;
+  /** Público: GET /api/usuarios/email-disponible */
+  emailDisponible(email: string): Observable<boolean> {
+    return this.http
+      .get<DisponibilidadDto>(`${this.api}/email-disponible`, { params: { email: email.trim().toLowerCase() } })
+      .pipe(map((r) => r.disponible));
   }
 
-  crear(datos: Omit<Usuario, 'id' | 'fechaRegistro' | 'rol' | 'color'> & { rol?: Rol }): Usuario {
-    const colores = ['#5B4BDB', '#FF7A59', '#22C3A6', '#E84A8A', '#F5A524', '#3A8DFF'];
-    return this.usuarios.agregar({
-      ...datos,
-      email: datos.email.trim().toLowerCase(),
-      nombre: datos.nombre.trim(),
-      id: this.usuarios.siguienteId(),
-      rol: datos.rol ?? 'USUARIO',
-      fechaRegistro: new Date().toISOString(),
-      color: colores[Math.floor(Math.random() * colores.length)],
-    });
+  /** PUT /api/usuarios/{id} (el propio usuario o un ADMIN). */
+  actualizar(id: number, cambios: CambiosUsuario): Observable<Usuario> {
+    const cuerpo = { ...cambios, nombre: cambios.nombre.trim(), email: cambios.email.trim().toLowerCase() };
+    return this.http.put<UsuarioDto>(`${this.api}/${id}`, cuerpo).pipe(
+      map(aUsuario),
+      tap((usuario) => {
+        if (this.usuarios.buscar(id)) this.usuarios.guardar(usuario);
+        this.auth.actualizarSesion(usuario, cambios.password);
+      }),
+    );
   }
 
-  actualizar(id: number, cambios: Partial<Usuario>): Usuario | undefined {
-    return this.usuarios.actualizar(id, cambios);
+  cambiarRol(id: number, rol: Rol): Observable<Usuario> {
+    const usuario = this.usuarios.buscar(id);
+    if (!usuario) return throwError(() => new Error(`El usuario ${id} no está cargado`));
+    return this.actualizar(id, { nombre: usuario.nombre, email: usuario.email, rol });
   }
 
-  eliminar(id: number): void {
-    this.usuarios.eliminar(id);
-  }
-
-  restablecer(): void {
-    this.usuarios.restablecer();
+  /** ADMIN: DELETE /api/usuarios/{id} (Oracle elimina sus temas y comentarios en cascada). */
+  eliminar(id: number): Observable<void> {
+    return this.http.delete(`${this.api}/${id}`).pipe(
+      tap(() => this.usuarios.eliminar(id)),
+      map(() => undefined),
+    );
   }
 }

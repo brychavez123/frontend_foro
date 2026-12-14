@@ -3,6 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
+import { HttpErrorResponse } from '@angular/common/http';
+
+import { mensajeError } from '../../../core/http/errores';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificacionService } from '../../../core/services/notificacion.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
@@ -24,13 +27,14 @@ export class RegistroComponent {
   private readonly notificaciones = inject(NotificacionService);
 
   verPassword = false;
+  enviando = false;
   readonly hoy = new Date().toISOString().slice(0, 10);
 
   form = this.fb.nonNullable.group(
     {
       nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60), Validadores.noVacio(), Validadores.soloLetras()]],
-      email: ['', [Validators.required, Validadores.email(), Validators.maxLength(150),
-        Validadores.unico((v) => this.usuarios.emailDisponible(v), 'emailEnUso')]],
+      email: ['', [Validators.required, Validadores.email(), Validators.maxLength(150)],
+        [Validadores.disponibleAsync((v) => this.usuarios.emailDisponible(v), 'emailEnUso')]],
       fechaNacimiento: ['', [Validators.required, Validadores.edadMinima(13)]],
       password: ['', [Validators.required, Validadores.passwordSegura()]],
       confirmar: ['', [Validators.required]],
@@ -47,14 +51,27 @@ export class RegistroComponent {
   }
 
   registrar(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.form.pending) {
       this.form.markAllAsTouched();
       this.notificaciones.aviso('Revisa los campos marcados en rojo.', 'Formulario incompleto');
       return;
     }
     const { nombre, email, password, fechaNacimiento } = this.form.getRawValue();
-    const usuario = this.auth.registrar({ nombre, email, password, fechaNacimiento });
-    this.notificaciones.exito(`Tu cuenta fue creada, ${usuario.nombre.split(' ')[0]}. ¡Bienvenido/a a Bralomeo Foro! 🎉`, 'Registro exitoso');
-    this.router.navigate(['/']);
+    this.enviando = true;
+    this.auth.registrar({ nombre, email, password, fechaNacimiento }).subscribe({
+      next: (usuario) => {
+        this.enviando = false;
+        this.notificaciones.exito(`Tu cuenta fue creada, ${usuario.nombre.split(' ')[0]}. ¡Bienvenido/a a Bralomeo Foro! 🎉`, 'Registro exitoso');
+        this.router.navigate(['/']);
+      },
+      error: (e) => {
+        this.enviando = false;
+        if (e instanceof HttpErrorResponse && e.status === 409) {
+          this.form.controls.email.setErrors({ emailEnUso: true });
+          this.form.controls.email.markAsTouched();
+        }
+        this.notificaciones.error(mensajeError(e), 'No se pudo crear la cuenta');
+      },
+    });
   }
 }

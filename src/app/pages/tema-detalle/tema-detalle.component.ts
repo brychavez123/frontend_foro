@@ -5,7 +5,8 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 
-import { ComentarioVista } from '../../core/models/models';
+import { mensajeError } from '../../core/http/errores';
+import { ComentarioVista, TipoContenido } from '../../core/models/models';
 import { AuthService } from '../../core/services/auth.service';
 import { ForoFacade } from '../../core/services/foro.facade';
 import { NotificacionService } from '../../core/services/notificacion.service';
@@ -80,8 +81,12 @@ export class TemaDetalleComponent {
       this.notificaciones.info('Inicia sesión para dar "me gusta".');
       return;
     }
-    const ahora = this.facade.alternarLike(this.tema()!.id);
-    if (ahora) this.notificaciones.exito('Agregaste este tema a tus favoritos ❤️');
+    this.facade.alternarLike(this.tema()!.id).subscribe({
+      next: (ahora) => {
+        if (ahora) this.notificaciones.exito('Agregaste este tema a tus favoritos ❤️');
+      },
+      error: (e) => this.notificaciones.error(mensajeError(e)),
+    });
   }
 
   comentar(): void {
@@ -89,9 +94,13 @@ export class TemaDetalleComponent {
       this.formComentario.markAllAsTouched();
       return;
     }
-    this.facade.comentar(this.tema()!.id, this.formComentario.controls.contenido.value);
-    this.formComentario.reset();
-    this.notificaciones.exito('Tu respuesta fue publicada.');
+    this.facade.comentar(this.tema()!.id, this.formComentario.controls.contenido.value).subscribe({
+      next: () => {
+        this.formComentario.reset();
+        this.notificaciones.exito('Tu respuesta fue publicada.');
+      },
+      error: (e) => this.notificaciones.error(mensajeError(e), 'No se pudo publicar'),
+    });
   }
 
   puedeEditarComentario(c: ComentarioVista): boolean {
@@ -110,43 +119,51 @@ export class TemaDetalleComponent {
       this.notificaciones.error('El comentario debe tener entre 2 y 1000 caracteres.');
       return;
     }
-    this.facade.editarComentario(this.editandoId()!, texto);
-    this.editandoId.set(null);
-    this.notificaciones.exito('Comentario actualizado.');
+    this.facade.editarComentario(this.editandoId()!, texto).subscribe({
+      next: () => {
+        this.editandoId.set(null);
+        this.notificaciones.exito('Comentario actualizado.');
+      },
+      error: (e) => this.notificaciones.error(mensajeError(e)),
+    });
   }
 
   confirmar(): void {
     const p = this.pendiente();
     if (!p) return;
-    if (p.tipo === 'eliminar-tema') {
-      this.facade.eliminarTema(this.tema()!.id);
-      this.notificaciones.exito('El tema y sus comentarios fueron eliminados.');
-      this.router.navigate(['/']);
-    } else if (p.tipo === 'eliminar-comentario') {
-      this.facade.eliminarComentario(p.id);
-      this.notificaciones.exito('Comentario eliminado.');
-    }
     this.pendiente.set(null);
+    if (p.tipo === 'eliminar-tema') {
+      this.facade.eliminarTema(this.tema()!.id).subscribe({
+        next: () => {
+          this.notificaciones.exito('El tema y sus comentarios fueron eliminados.');
+          this.router.navigate(['/']);
+        },
+        error: (e) => this.notificaciones.error(mensajeError(e)),
+      });
+    } else if (p.tipo === 'eliminar-comentario') {
+      this.facade.eliminarComentario(p.id).subscribe({
+        next: () => this.notificaciones.exito('Comentario eliminado.'),
+        error: (e) => this.notificaciones.error(mensajeError(e)),
+      });
+    }
   }
 
   banear(motivo: string): void {
     const p = this.pendiente();
-    if (!p) return;
-    const error =
-      p.tipo === 'banear-tema'
-        ? this.facade.moderar('TEMA', this.tema()!.id, 'BANEAR', motivo)
-        : p.tipo === 'banear-comentario'
-          ? this.facade.moderar('COMENTARIO', p.id, 'BANEAR', motivo)
-          : null;
-    if (error) this.notificaciones.error(error);
-    else this.notificaciones.aviso('El contenido quedó oculto para los usuarios.', 'Contenido baneado');
+    if (!p || (p.tipo !== 'banear-tema' && p.tipo !== 'banear-comentario')) return;
+    const [tipo, id]: [TipoContenido, number] = p.tipo === 'banear-tema' ? ['TEMA', this.tema()!.id] : ['COMENTARIO', p.id];
     this.pendiente.set(null);
+    this.facade.moderar(tipo, id, 'BANEAR', motivo).subscribe({
+      next: () => this.notificaciones.aviso('El contenido quedó oculto para los usuarios.', 'Contenido baneado'),
+      error: (e) => this.notificaciones.error(mensajeError(e)),
+    });
   }
 
-  desbanear(tipo: 'TEMA' | 'COMENTARIO', id: number): void {
-    const error = this.facade.moderar(tipo, id, 'DESBANEAR');
-    if (error) this.notificaciones.error(error);
-    else this.notificaciones.exito('El contenido vuelve a ser visible.', 'Contenido restaurado');
+  desbanear(tipo: TipoContenido, id: number): void {
+    this.facade.moderar(tipo, id, 'DESBANEAR').subscribe({
+      next: () => this.notificaciones.exito('El contenido vuelve a ser visible.', 'Contenido restaurado'),
+      error: (e) => this.notificaciones.error(mensajeError(e)),
+    });
   }
 
   get resumenBaneo(): string {

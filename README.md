@@ -1,11 +1,20 @@
 # Bralomeo Foro — Frontend del Sistema de Foros en Línea
 
-Aplicación **Angular 19** de "Bralomeo Foro". Desarrollo Full Stack III (DSY2205) — Experiencia 2.
+Aplicación **Angular 19** de "Bralomeo Foro". Desarrollo Full Stack III (DSY2205) — **Experiencia 3**.
 
-> Según las instrucciones de la evaluación, el front **funciona por separado del backend**: toda la información se maneja con **listas y arreglos de Angular** (`src/app/core/data/datos-iniciales.ts`). Además se guarda una copia en `localStorage` para no perder los cambios al recargar. El botón "Restablecer datos de demostración" del pie de página vuelve a los datos de ejemplo.
+El FrontEnd **consume los 3 microservicios Spring Boot por API REST (JSON)** y Oracle Cloud guarda toda la información:
+
+| Microservicio | URL local | Lo usa el FrontEnd para |
+|---|---|---|
+| ms-usuarios | `http://localhost:8081/api` | Login, registro, recuperar contraseña, perfil, administración de usuarios y roles |
+| ms-foro | `http://localhost:8082/api` | Categorías, temas, búsqueda, comentarios, vistas, "me gusta" y estadísticas |
+| ms-moderacion | `http://localhost:8083/api` | Panel de moderación: banear y desbanear, indicadores e historial |
+
+Las URLs están en [`src/environments/environment.ts`](src/environments/environment.ts). El interceptor
+[`auth.interceptor.ts`](src/app/core/http/auth.interceptor.ts) agrega la cabecera **HTTP Basic** a cada petición cuando hay sesión.
 
 ## Tecnologías
-Angular 19 (componentes standalone, signals, control flow `@if/@for`) · RxJS · Bootstrap 5.3 (grilla de 12 columnas) · Bootstrap Icons · CSS propio · Docker + Nginx
+Angular 19 (componentes standalone, signals, control flow `@if/@for`) · `HttpClient` + interceptores · RxJS · Bootstrap 5.3 (grilla de 12 columnas) · Bootstrap Icons · CSS propio · Jasmine + Karma · SonarQube · Docker + Nginx
 
 ## Cuentas de prueba
 | Rol | Email | Contraseña |
@@ -15,7 +24,7 @@ Angular 19 (componentes standalone, signals, control flow `@if/@for`) · RxJS ·
 | Usuario | sofia@foro.cl | Sofia123! |
 | Usuario | diego@foro.cl | Diego123! |
 
-En el login hay botones para cargar cada cuenta con un clic.
+En el login hay botones para cargar cada cuenta con un clic. Las cuentas vienen del script `db/01_usuarios.sql` de ms-usuarios.
 
 ## Pantallas
 | Ruta | Pantalla | Acceso |
@@ -52,8 +61,10 @@ Las rutas se protegen con guards (`autenticadoGuard`, `invitadoGuard`, `rolGuard
 ## Patrones de diseño
 | Patrón | Implementación |
 |---|---|
-| **Facade** | `core/services/foro.facade.ts`: las páginas solo hablan con la fachada, que coordina `UsuarioService`, `ForoService`, `ModeracionService` y `AuthService`. |
-| **Observer** | `core/state/coleccion.ts`: cada arreglo vive en un `BehaviorSubject`; los componentes se suscriben y se actualizan solos cuando cambian los datos. |
+| **Facade** | `core/services/foro.facade.ts`: las páginas solo hablan con la fachada, que coordina `UsuarioService` y `AuthService` (ms-usuarios), `ForoService` (ms-foro) y `ModeracionService` (ms-moderacion). Las páginas no conocen las URLs. |
+| **Observer** | `core/state/coleccion.ts`: los datos que llegan de la API se guardan en arreglos dentro de un `BehaviorSubject`; los componentes se suscriben y se actualizan solos cuando cambian. |
+| **Interceptor (Chain of Responsibility)** | `core/http/auth.interceptor.ts`: agrega las credenciales a todas las peticiones hacia los microservicios. |
+| **Adapter** | `core/http/mapeadores.ts`: convierte los DTO JSON de cada microservicio en los modelos de las pantallas. |
 | **Singleton** | Todos los servicios usan `@Injectable({ providedIn: 'root' })`: una sola instancia en toda la app. |
 | **Guard / Strategy de rutas** | `core/guards/guards.ts` decide el acceso según la sesión y el rol. |
 
@@ -63,19 +74,60 @@ Grilla de 12 columnas de Bootstrap con breakpoints `col-12` (móvil), `col-md-*`
 ## Estructura
 ```
 src/app
-├── core/        models, data (arreglos iniciales), state (Coleccion observable), services, guards, validators
+├── core/        models, http (DTO, mapeadores, errores, interceptor), state (Coleccion observable),
+│                services (consumen las APIs), guards, validators
 ├── layout/      navbar, footer
 ├── shared/      avatar, logo, tema-card, modales, password-fuerza, error-campo, toasts, pipes
 └── pages/       inicio, auth (login, registro, recuperar), perfil, categorias, categoria-detalle,
                  buscar, tema-detalle, tema-form, moderacion, admin, no-encontrado
 ```
 
-## Ejecutar
-```bash
-npm install
-npm start                       # http://localhost:4200
+## Ejecutar en local (como pide la evaluación)
+1. **Base de datos (Oracle Cloud):** ejecuta `01_usuarios.sql` → `02_foro.sql` → `03_moderacion.sql`
+   (o, si ya tenías la BD de la Experiencia 2, `01b_migracion_exp3.sql` → `02b_migracion_exp3.sql`).
+2. **Microservicios** (cada uno en su terminal, con su `db.properties` y su Wallet):
+   ```bash
+   cd microservicio_usuario    && mvnw spring-boot:run   # 8081
+   cd microservicios_foro      && mvnw spring-boot:run   # 8082
+   cd microservicio_moderacion && mvnw spring-boot:run   # 8083
+   ```
+3. **FrontEnd:**
+   ```bash
+   npm install
+   npm start                    # http://localhost:4200
+   ```
 
-# Docker (Nginx)
+## Pruebas unitarias (Jasmine + Karma)
+- **201 pruebas** en 41 archivos `*.spec.ts`: servicios HTTP (con `HttpTestingController`), fachada, interceptor, mapeadores,
+  validadores, guards, rutas, pipe, componentes compartidos y todas las páginas.
+- Datos y dobles de prueba compartidos en [`src/testing/datos-prueba.ts`](src/testing/datos-prueba.ts).
+- [`karma.conf.js`](karma.conf.js) **hace fallar la ejecución si la cobertura baja del 80 %** (statements, branches, functions y lines).
+
+```bash
+npm test             # modo interactivo en Chrome (Jasmine HTML reporter)
+npm run test:cov     # una ejecución en Chrome Headless + cobertura
+                     # -> coverage/frontend_foro/index.html  (reporte navegable)
+                     # -> coverage/frontend_foro/lcov.info   (lo lee SonarQube)
+```
+
+Cobertura actual: **statements 99,8 % · branches 97,2 % · functions 99,5 % · lines 100 %**.
+
+## SonarQube (local, sin Docker)
+1. Descarga SonarQube Community Build (ZIP) desde sonarsource.com, descomprímelo (por ejemplo, en `C:\sonarqube`) y ejecuta
+   `bin\windows-x86-64\StartSonar.bat`. Requiere Java 17 o superior.
+2. Abre `http://localhost:9000` (usuario y contraseña inicial: `admin` / `admin`, luego te pide cambiarla).
+3. **Create project → Manually**: Project key `bralomeo-foro-frontend` → **Locally** → genera un token.
+4. En `frontend_foro/`:
+   ```bash
+   npm run test:cov
+   npm run sonar -- -Dsonar.token=TU_TOKEN
+   ```
+5. En el dashboard del proyecto revisa **Coverage ≥ 80 %**.
+
+La configuración está en [`sonar-project.properties`](sonar-project.properties) (no guarda el token).
+
+## Docker (Nginx)
+```bash
 docker build -t frontend-foro .
 docker run -p 8080:80 frontend-foro   # http://localhost:8080
 ```

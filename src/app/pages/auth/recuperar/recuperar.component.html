@@ -23,7 +23,7 @@
                 <input id="email" type="email" class="form-control form-control-lg" formControlName="email" placeholder="nombre@correo.cl"
                        autocomplete="email" [class.is-invalid]="formEmail.controls.email.invalid && formEmail.controls.email.touched" />
                 <app-error-campo [control]="formEmail.controls.email" campo="El email" />
-                <button class="btn btn-ag btn-lg w-100 mt-4" type="submit"><i class="bi bi-send"></i> Enviar código</button>
+                <button class="btn btn-ag btn-lg w-100 mt-4" type="submit" [disabled]="enviando"><i class="bi bi-send"></i> Enviar código</button>
               </form>
             }
             @case (2) {
@@ -61,7 +61,7 @@
                     <div class="invalid-feedback d-block"><i class="bi bi-exclamation-circle me-1"></i>Las contraseñas no coinciden</div>
                   }
                 </div>
-                <button class="btn btn-ag btn-lg w-100" type="submit"><i class="bi bi-shield-check"></i> Cambiar contraseña</button>
+                <button class="btn btn-ag btn-lg w-100" type="submit" [disabled]="enviando"><i class="bi bi-shield-check"></i> Cambiar contraseña</button>
                 <button class="btn btn-link w-100 mt-2" type="button" (click)="paso = 1">Usar otro email</button>
               </form>
             }

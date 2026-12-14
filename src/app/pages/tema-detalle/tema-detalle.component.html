@@ -34,9 +34,9 @@
             <h1 class="titulo-tema">{{ t.titulo }}</h1>
 
             <div class="d-flex align-items-center gap-3 my-4 flex-wrap">
-              <app-avatar [nombre]="t.autor?.nombre ?? '?'" [color]="t.autor?.color ?? '#999'" [tamano]="44" />
+              <app-avatar [nombre]="t.autor.nombre" [color]="t.autor.color" [tamano]="44" />
               <div>
-                <strong class="d-block">{{ t.autor?.nombre ?? 'Usuario eliminado' }}</strong>
+                <strong class="d-block">{{ t.autor.nombre }}</strong>
                 <small class="text-muted" [title]="t.fechaCreacion | date: 'full'">
                   {{ t.fechaCreacion | tiempoRelativo }} · <i class="bi bi-eye"></i> {{ t.vistas }} vistas
                 </small>
@@ -70,13 +70,13 @@
             @for (c of comentarios(); track c.id) {
               <div class="comentario card-ag p-3 p-md-4 mb-3" [class.baneado]="c.estado === 'BANEADO'">
                 <div class="d-flex gap-3">
-                  <app-avatar [nombre]="c.autor?.nombre ?? '?'" [color]="c.autor?.color ?? '#999'" [tamano]="38" />
+                  <app-avatar [nombre]="c.autor.nombre" [color]="c.autor.color" [tamano]="38" />
                   <div class="flex-grow-1 min-w-0">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                      <strong>{{ c.autor?.nombre ?? 'Usuario eliminado' }}</strong>
+                      <strong>{{ c.autor.nombre }}</strong>
                       @if (c.usuarioId === t.usuarioId) { <span class="badge text-bg-light">Autor</span> }
-                      @if (c.autor?.rol === 'MODERADOR' || c.autor?.rol === 'ADMIN') {
-                        <span class="badge badge-mod"><i class="bi bi-shield-check"></i> {{ c.autor?.rol === 'ADMIN' ? 'Admin' : 'Moderador' }}</span>
+                      @if (c.autor.rol === 'MODERADOR' || c.autor.rol === 'ADMIN') {
+                        <span class="badge badge-mod"><i class="bi bi-shield-check"></i> {{ c.autor.rol === 'ADMIN' ? 'Admin' : 'Moderador' }}</span>
                       }
                       <small class="text-muted">{{ c.fecha | tiempoRelativo }}</small>
                     </div>
@@ -153,13 +153,13 @@
           <div class="card-ag p-4 mb-4 autor-card">
             <h2 class="h6 fw-bold text-muted text-uppercase small mb-3">Sobre el autor</h2>
             <div class="d-flex align-items-center gap-3 mb-3">
-              <app-avatar [nombre]="t.autor?.nombre ?? '?'" [color]="t.autor?.color ?? '#999'" [tamano]="56" />
+              <app-avatar [nombre]="t.autor.nombre" [color]="t.autor.color" [tamano]="56" />
               <div>
-                <strong class="d-block">{{ t.autor?.nombre }}</strong>
-                <small class="text-muted">Miembro desde {{ t.autor?.fechaRegistro | date: 'MMMM yyyy' }}</small>
+                <strong class="d-block">{{ t.autor.nombre }}</strong>
+                <small class="text-muted">Miembro desde {{ t.autor.fechaRegistro | date: 'MMMM yyyy' }}</small>
               </div>
             </div>
-            <p class="small text-muted mb-0">{{ t.autor?.bio || 'Este usuario aún no escribe su biografía.' }}</p>
+            <p class="small text-muted mb-0">{{ t.autor.bio || 'Este usuario aún no escribe su biografía.' }}</p>
           </div>
           <div class="card-ag p-4">
             <h2 class="h6 fw-bold mb-3"><i class="bi bi-info-circle text-primary-ag"></i> Normas del foro</h2>

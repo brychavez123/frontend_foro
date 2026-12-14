@@ -127,7 +127,7 @@
               @if (editandoCategoria()) {
                 <button type="button" class="btn btn-light flex-grow-1" (click)="cancelarEdicion()">Cancelar</button>
               }
-              <button type="submit" class="btn btn-ag flex-grow-1"><i class="bi bi-check2"></i> {{ editandoCategoria() ? 'Guardar' : 'Crear categoría' }}</button>
+              <button type="submit" class="btn btn-ag flex-grow-1" [disabled]="enviando"><i class="bi bi-check2"></i> {{ editandoCategoria() ? 'Guardar' : 'Crear categoría' }}</button>
             </div>
           </form>
         </div>
